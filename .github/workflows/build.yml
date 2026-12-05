@@ -1,0 +1,117 @@
+name: Construire l'appli
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Envoyer la version iPhone sur TestFlight"
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android (APK de test + AAB Google Play)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      UPLOAD_KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+      UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+      UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dépendances
+        run: npm ci
+      - name: Fichier Firebase (notifications)
+        if: env.GOOGLE_SERVICES_JSON != ''
+        run: echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+      - name: Synchroniser Capacitor
+        run: npx cap sync android
+      - name: Numéro de version
+        run: node scripts/set-build-number.js android "${{ github.run_number }}"
+      - name: APK de test
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: AAB signé pour Google Play
+        if: env.UPLOAD_KEYSTORE_B64 != ''
+        working-directory: android
+        run: |
+          echo "$UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.jks
+          ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file=$PWD/app/upload.jks \
+            -Pandroid.injected.signing.store.password="$UPLOAD_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$UPLOAD_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$UPLOAD_KEYSTORE_PASSWORD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TCG-DropZone-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+
+  ios:
+    name: iPhone (contrôle + TestFlight)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Dépendances
+        run: npm ci
+      - name: Synchroniser Capacitor
+        run: npx cap sync ios
+      - name: Fichier Firebase (notifications)
+        if: env.GOOGLE_SERVICE_INFO_PLIST != ''
+        run: |
+          echo "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist
+          gem install xcodeproj --no-document --user-install
+          ruby scripts/add-firebase-plist.rb
+      - name: Numéro de version
+        run: node scripts/set-build-number.js ios "${{ github.run_number }}"
+      - name: Contrôle de compilation (simulateur, sans signature)
+        if: env.ASC_KEY_ID == ''
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Archive signée + envoi TestFlight
+        if: env.ASC_KEY_ID != '' && (github.event_name == 'workflow_dispatch' && inputs.testflight)
+        working-directory: ios/App
+        run: |
+          mkdir -p ~/private_keys
+          echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive \
+            DEVELOPMENT_TEAM=$APPLE_TEAM_ID CODE_SIGN_STYLE=Automatic $AUTH archive | tail -40
+          sed "s/__TEAM__/$APPLE_TEAM_ID/" ../../scripts/ExportOptions.plist > $RUNNER_TEMP/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -exportPath $RUNNER_TEMP/export $AUTH | tail -40

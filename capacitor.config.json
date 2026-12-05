@@ -1,0 +1,58 @@
+{
+  "appId": "fr.cnedistrib.tcgdropzone",
+  "appName": "TCG DropZone",
+  "webDir": "www",
+  "backgroundColor": "#050505",
+  "appendUserAgent": "TCGDropZoneApp/1.0",
+  "server": {
+    "url": "https://tcgdropzone.fr/login/?app=1",
+    "allowNavigation": [
+      "tcgdropzone.fr",
+      "www.tcgdropzone.fr"
+    ],
+    "errorPath": "offline.html",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#050505",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#050505",
+      "overlaysWebView": false
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/messaging": {
+            "symlink": true
+          }
+        }
+      }
+    }
+  }
+}

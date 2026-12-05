@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TCG DropZone</string>
+    <string name="title_activity_main">TCG DropZone</string>
+    <string name="package_name">fr.cnedistrib.tcgdropzone</string>
+    <string name="custom_url_scheme">fr.cnedistrib.tcgdropzone</string>
+</resources>

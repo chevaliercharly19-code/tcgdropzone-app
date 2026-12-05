@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>TCG DropZone — hors connexion</title>
+<style>
+  :root { --c: #be0000; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: #fff; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background: radial-gradient(120% 60% at 50% 0%, rgba(190,0,0,.28), transparent 60%), #050505; }
+  img.logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px; }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 900; letter-spacing: .5px; }
+  p { margin: 0; color: #a3a3b8; font-size: 14px; line-height: 1.5; max-width: 320px; }
+  .qr { margin: 22px 0 10px; background: #fff; padding: 16px; border-radius: 20px; box-shadow: 0 0 0 1px var(--c), 0 0 40px rgba(190,0,0,.45); }
+  .qr svg { display: block; width: min(68vw, 280px); height: auto; }
+  .id { font: 700 13px/1 ui-monospace, monospace; color: #cfcfe0; margin-top: 6px; }
+  .none { margin-top: 24px; padding: 16px; border: 1px dashed rgba(255,255,255,.2); border-radius: 14px; }
+  button { margin-top: 26px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 14px; background: var(--c); color: #fff; font: 800 14px/1 inherit; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+  <img class="logo" src="icon.png" alt="">
+  <h1>Pas de réseau</h1>
+  <p>Pas grave : ton pass QR marche sans connexion. Présente-le au lecteur de la borne.</p>
+  <div id="pass"></div>
+  <button type="button" id="retry">Réessayer</button>
+<script>
+(function () {
+  'use strict';
+  var SITE = 'https://tcgdropzone.fr';
+  var ACCOUNT = SITE + '/mon-compte/?app=1';
+  var cap = window.Capacitor || null;
+  var el = document.getElementById('pass');
+
+  function call(plugin, method, opts) {
+    if (!cap || typeof cap.nativePromise !== 'function') { return Promise.reject(new Error('no bridge')); }
+    return cap.nativePromise(plugin, method, opts || {});
+  }
+  function platform() {
+    try { return cap && cap.getPlatform ? cap.getPlatform() : (/Android/i.test(navigator.userAgent) ? 'android' : 'ios'); } catch (e) { return 'web'; }
+  }
+  function clean(id) { return String(id || '').replace(/[^0-9A-Za-z-]/g, ''); }
+  function show(data) {
+    if (data && data.svg && /^<svg[\s>]/.test(data.svg)) {
+      el.innerHTML = '<div class="qr">' + data.svg + '</div>' + (data.id ? '<div class="id">ID CLIENT #' + clean(data.id) + '</div>' : '');
+      // Pass affiché : luminosité au maximum et écran allumé (si l'appli y a accès).
+      call('ScreenBrightness', 'setBrightness', { brightness: 1 }).catch(function () {});
+      call('KeepAwake', 'keepAwake').catch(function () {});
+      return true;
+    }
+    el.innerHTML = '<div class="none"><p>Ton pass n\'est pas encore enregistré sur ce téléphone. Connecte-toi une fois avec du réseau pour le garder à portée de main.</p></div>';
+    return false;
+  }
+  function parse(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  // 1) Pass gardé par l'appli (stockage natif, écrit par le site à chaque ouverture du compte).
+  call('Preferences', 'get', { key: 'dz_pass' }).then(function (r) {
+    return parse(r && r.value);
+  }).catch(function () {
+    return null;
+  }).then(function (data) {
+    // 2) Copie locale éventuelle.
+    if (!data) { try { data = parse(localStorage.getItem('dz_pass')); } catch (e) {} }
+    if (show(data)) { return; }
+    // 3) Android : cette page n'a pas accès au stockage natif. Le site garde le pass
+    //    dans son propre service worker : on lui passe la main une seule fois.
+    if (platform() === 'android') {
+      var tried = 0;
+      try { tried = parseInt(sessionStorage.getItem('dz_off_try') || '0', 10); } catch (e) {}
+      if (Date.now() - tried > 15000) {
+        try { sessionStorage.setItem('dz_off_try', String(Date.now())); } catch (e) {}
+        location.replace(SITE + '/?dz_offline=1');
+      }
+    }
+  });
+
+  function back() { location.replace(ACCOUNT); }
+  document.getElementById('retry').addEventListener('click', back);
+  window.addEventListener('online', function () { setTimeout(back, 600); });
+})();
+</script>
+</body>
+</html>
