@@ -4,7 +4,8 @@
   "description": "Appli TCG DropZone (Google Play / App Store)",
   "scripts": {
     "sync": "cap sync",
-    "assets": "capacitor-assets generate --iconBackgroundColor \"#050505\" --iconBackgroundColorDark \"#050505\" --splashBackgroundColor \"#050505\" --splashBackgroundColorDark \"#050505\""
+    "assets": "capacitor-assets generate --iconBackgroundColor \"#050505\" --iconBackgroundColorDark \"#050505\" --splashBackgroundColor \"#050505\" --splashBackgroundColorDark \"#050505\"",
+    "postinstall": "node scripts/fix-plugins.js"
   },
   "keywords": [],
   "author": "",
