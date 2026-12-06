@@ -10,6 +10,13 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash   # avec « -eo pipefail » : une erreur de compilation ne peut pas passer inaperçue
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -56,6 +63,15 @@ jobs:
             -Pandroid.injected.signing.store.password="$UPLOAD_KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$UPLOAD_KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$UPLOAD_KEYSTORE_PASSWORD"
+      - name: Version de test téléchargeable (onglet Releases)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk TCG-DropZone-test.apk
+          gh release delete test -y --cleanup-tag || true
+          gh release create test TCG-DropZone-test.apk --prerelease --title "Version de test Android (build ${{ github.run_number }})" \
+            --notes "APK de test à installer sur un téléphone Android : ouvre ce fichier depuis le téléphone et autorise l'installation."
       - uses: actions/upload-artifact@v4
         with:
           name: TCG-DropZone-android
