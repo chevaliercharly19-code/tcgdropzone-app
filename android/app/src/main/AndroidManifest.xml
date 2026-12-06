@@ -22,9 +22,18 @@
         </activity>
 
         <!-- Notifications : petite icône blanche et couleur de la marque -->
-        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_dropzone" />
-        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dz_red" />
-        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="dropzone" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_dropzone"
+        />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/dz_red"
+        />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="dropzone"
+        />
 
         <provider
             android:name="androidx.core.content.FileProvider"
