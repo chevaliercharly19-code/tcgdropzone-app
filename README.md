@@ -18,3 +18,10 @@ maximale sur le pass, vibrations, position pour les bornes.
 | `GOOGLE_SERVICE_INFO_PLIST` | fichier Firebase iPhone |
 | `ANDROID_UPLOAD_KEYSTORE_B64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` | signature Google Play |
 | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` | signature + envoi TestFlight |
+
+## Côté site : plugin `site-plugin/dz-app-native`
+Installé sur tcgdropzone.fr. Il relie l'appli au site : enregistrement des téléphones et envoi des
+notifications (Firebase, API HTTP v1), booster digital crédité → notification automatique, pass
+gardé sur le téléphone, luminosité sur le pass, vibrations natives, liens d'itinéraire vers Plans
+sur iPhone, carte des bornes (MapLibre + OpenFreeMap), suppression du compte par le client, et
+carte « Notifications de l'appli » dans DropZone Analysis › Fidélité (envoi manuel à tous ou à un client).

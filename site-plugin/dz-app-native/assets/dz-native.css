@@ -1,0 +1,75 @@
+/* DropZone App native 1.0.0 */
+
+/* Appli des stores : pas d'invitation à installer l'appli, on y est déjà. */
+.dz-native [data-dz-install], .dz-native .dzi-sheet { display: none !important; }
+.dz-native body { -webkit-touch-callout: none; }
+
+/* Lien « Supprimer mon compte » sous « Se déconnecter » */
+.dzn-del-link {
+	display: block; width: 100%; margin: 6px 0 0; padding: 12px; border: 0; background: none;
+	color: #8a8a99; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1.2; text-align: center; text-decoration: underline; cursor: pointer;
+}
+.dzn-del-link:hover { color: #ff5a5a; }
+
+/* Fenêtre de suppression */
+html.dzn-lock, html.dzn-lock body { overflow: hidden; }
+.dzn-sheet { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: flex-end; justify-content: center; }
+.dzn-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .72); opacity: 0; transition: opacity .22s ease; }
+.dzn-panel {
+	position: relative; width: min(100%, 460px); max-height: 92vh; overflow-y: auto; box-sizing: border-box;
+	margin: 0; padding: 26px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
+	background: #0d0d10; border: 1px solid rgba(190, 0, 0, .55); border-bottom: 0; color: #f2f2f5;
+	font-family: Montserrat, system-ui, -apple-system, sans-serif; transform: translateY(102%); transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+	box-shadow: 0 -10px 40px rgba(190, 0, 0, .25);
+}
+@media (min-width: 700px) { .dzn-sheet { align-items: center; } .dzn-panel { border-radius: 22px; border-bottom: 1px solid rgba(190, 0, 0, .55); } }
+.dzn-sheet.in .dzn-scrim { opacity: 1; }
+.dzn-sheet.in .dzn-panel { transform: none; }
+.dzn-panel h2 { margin: 0 0 10px; font-size: 20px; font-weight: 900; color: #fff; }
+.dzn-panel p, .dzn-panel li { font-size: 14px; line-height: 1.5; color: #c9c9d3; }
+.dzn-panel p { margin: 0 0 10px; }
+.dzn-panel ul { margin: 0 0 12px; padding-left: 18px; }
+.dzn-panel .dzn-fine { font-size: 12.5px; color: #8a8a99; }
+.dzn-panel label { display: block; margin: 12px 0 0; font-size: 13px; font-weight: 700; color: #e6e6ec; }
+.dzn-panel input {
+	display: block; width: 100%; box-sizing: border-box; margin-top: 6px; min-height: 48px; padding: 0 14px;
+	border-radius: 12px; border: 1px solid #2b2b33; background: #141418; color: #fff; font-size: 16px;
+}
+.dzn-panel input:focus { outline: none; border-color: #be0000; box-shadow: 0 0 0 3px rgba(190, 0, 0, .25); }
+.dzn-err { margin: 12px 0 0 !important; color: #ff6b6b !important; font-weight: 700; }
+.dzn-danger, .dzn-ghost { display: block; width: 100%; min-height: 50px; margin-top: 14px; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 14px; line-height: 1; letter-spacing: .3px; cursor: pointer; }
+.dzn-danger { border: 0; background: #be0000; color: #fff; }
+.dzn-danger[disabled] { opacity: .6; }
+.dzn-ghost { margin-top: 8px; border: 1px solid #2b2b33; background: transparent; color: #c9c9d3; }
+.dzn-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #2b2b33; background: transparent; color: #c9c9d3; font-size: 22px; line-height: 1; cursor: pointer; }
+
+/* Invitation aux notifications et bandeaux */
+.dzn-ask, .dzn-toast {
+	position: fixed; left: 12px; right: 12px; z-index: 2147482000; box-sizing: border-box; max-width: 460px; margin: 0 auto;
+	padding: 16px; border-radius: 18px; background: #111116; border: 1px solid rgba(190, 0, 0, .6); color: #f2f2f5;
+	font-family: Montserrat, system-ui, -apple-system, sans-serif; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 30px rgba(190, 0, 0, .25);
+	opacity: 0; transition: opacity .25s ease, transform .25s ease;
+}
+.dzn-ask { bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateY(20px); }
+.dzn-ask.in, .dzn-toast.in { opacity: 1; transform: none; }
+.dzn-ask b { display: block; font-size: 15px; margin-bottom: 4px; }
+.dzn-ask p { margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: #c9c9d3; }
+.dzn-ask div { display: flex; gap: 8px; }
+.dzn-ask button { flex: 1; min-height: 44px; border-radius: 12px; font-family: inherit; font-weight: 800; font-size: 13px; line-height: 1; cursor: pointer; }
+.dzn-ask-yes { border: 0; background: #be0000; color: #fff; }
+.dzn-ask-no { border: 1px solid #2b2b33; background: transparent; color: #c9c9d3; }
+.dzn-toast { top: calc(12px + env(safe-area-inset-top)); transform: translateY(-20px); font-size: 14px; text-align: left; }
+.dzn-toast-push { display: block; width: calc(100% - 24px); cursor: pointer; }
+.dzn-toast b { display: block; margin-bottom: 2px; }
+.dzn-toast span { display: block; color: #c9c9d3; font-size: 13px; }
+
+/* Carte des bornes */
+.dzn-map { position: relative; height: 220px; margin: 0 0 14px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(190, 0, 0, .45); background: #0b0b0e; box-shadow: 0 0 24px rgba(190, 0, 0, .18); }
+.dzn-map-in { position: absolute; inset: 0; }
+.dzn-map-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a8a99; font-size: 13px; pointer-events: none; }
+.dzn-map .maplibregl-ctrl-attrib { font-size: 10px; background: rgba(0, 0, 0, .55) !important; color: #aaa; }
+.dzn-map .maplibregl-ctrl-attrib a { color: #ccc; }
+.dzn-pin { width: 30px; height: 38px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dzn-pin i { display: block; width: 26px; height: 26px; margin: 0 auto; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #be0000; border: 2px solid #fff; box-shadow: 0 0 14px rgba(255, 40, 40, .8); }
+.dzn-pin.is-on i { background: #ff2a2a; box-shadow: 0 0 22px rgba(255, 60, 60, 1); transform: rotate(-45deg) scale(1.15); }
+.dzn-me { display: block; width: 14px; height: 14px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 0 0 6px rgba(59, 130, 246, .25); }
