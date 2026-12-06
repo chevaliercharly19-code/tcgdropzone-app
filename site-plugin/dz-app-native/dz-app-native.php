@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       DropZone App native (Google Play / App Store)
- * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
- * Version:           1.1.0
+ * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
+ * Version:           1.2.0
  * Author:            CNE Distrib
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DZNA_VERSION', '1.1.0' );
+define( 'DZNA_VERSION', '1.2.0' );
 define( 'DZNA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DZNA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -34,6 +34,28 @@ final class DZNA {
 		DZNA_Notify::init();
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 40 );
 		add_action( 'template_redirect', array( __CLASS__, 'cockpit' ), -3 );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+		add_action( 'init', array( __CLASS__, 'after_update' ), 20 );
+	}
+
+	/** Pages Connexion et Inscription (mise en page téléphone). */
+	public static function is_auth_page() {
+		return is_page( array( 'login', 'rejoindre-la-zone' ) );
+	}
+
+	public static function body_class( $c ) {
+		if ( self::is_auth_page() ) {
+			$c[] = 'dzn-auth';
+		}
+		return $c;
+	}
+
+	/** Après une mise à jour du plugin : on vide le cache LiteSpeed pour servir les nouveaux fichiers. */
+	public static function after_update() {
+		if ( get_option( 'dzna_ver' ) !== DZNA_VERSION ) {
+			update_option( 'dzna_ver', DZNA_VERSION, false );
+			do_action( 'litespeed_purge_all' );
+		}
 	}
 
 	/** Requête venant de l'appli des stores (marqueur ajouté au user-agent par l'appli). */
@@ -50,6 +72,10 @@ final class DZNA {
 		$v = DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-native.js' ); // phpcs:ignore
 		wp_enqueue_style( 'dz-native', DZNA_URL . 'assets/dz-native.css', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-native.css' ) ); // phpcs:ignore
 		wp_enqueue_script( 'dz-native', DZNA_URL . 'assets/dz-native.js', array(), $v, true );
+		if ( self::is_auth_page() ) {
+			wp_enqueue_style( 'dz-auth', DZNA_URL . 'assets/dz-auth.css', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth.css' ) ); // phpcs:ignore
+			wp_enqueue_script( 'dz-auth', DZNA_URL . 'assets/dz-auth.js', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth.js' ), true ); // phpcs:ignore
+		}
 		$logged = is_user_logged_in();
 		wp_localize_script(
 			'dz-native',

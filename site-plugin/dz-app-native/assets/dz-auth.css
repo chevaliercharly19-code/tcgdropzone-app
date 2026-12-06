@@ -1,0 +1,39 @@
+/* DropZone App native — pages Connexion et Inscription adaptées au téléphone (et à l'appli). */
+@media (max-width: 768px) {
+	html, body { overflow-x: hidden; }
+	@supports (overflow: clip) { html, body { overflow-x: clip; } }
+
+	/* En-tête de la page (logo + menu) plus compact */
+	body.dzn-auth .dzn-auth-top { padding-top: calc(8px + env(safe-area-inset-top)) !important; padding-bottom: 4px !important; min-height: 0 !important; gap: 4px !important; row-gap: 4px !important; }
+	body.dzn-auth .dzn-auth-void { display: none !important; }
+	body.dzn-auth img.dzn-auth-logo { max-height: 84px !important; width: auto !important; }
+
+	/* Connexion : le formulaire arrive tout de suite sous le logo */
+	body.dzn-auth .dz-cyber-auth-viewport { min-height: 0 !important; align-items: flex-start !important; justify-content: flex-start !important; padding: 6px 14px 28px !important; overflow: hidden; }
+	body.dzn-auth .dz-secure-cockpit { width: 100% !important; max-width: 480px; margin: 0 auto !important; padding: 24px 18px !important; box-sizing: border-box; }
+	body.dzn-auth #dz-cyber-form input::placeholder { text-transform: none; }
+
+	/* Inscription : moins d'espace vide, décor contenu dans l'écran */
+	body.dzn-auth #agent-registration-wrapper { padding: 6px 12px 28px !important; overflow: hidden; min-height: 0 !important; justify-content: flex-start !important; }
+	body.dzn-auth .glass-terminal-container { width: 100% !important; max-width: 520px; padding: 24px 16px !important; box-sizing: border-box; margin: 0 auto !important; }
+	body.dzn-auth .terminal-header h2 { font-size: 22px !important; line-height: 1.2 !important; }
+	body.dzn-auth .terminal-header p { font-size: 14px !important; }
+	body.dzn-auth .dz-form-grid { display: flex !important; flex-direction: column; gap: 14px !important; }
+	body.dzn-auth .dz-field { width: 100% !important; margin: 0 !important; }
+	body.dzn-auth .dz-checkbox-container { font-size: 13.5px !important; line-height: 1.4 !important; }
+	body.dzn-auth .dz-submit-btn { min-height: 52px; }
+
+	/* Champs : 16 px minimum (sinon l'iPhone zoome à chaque saisie), cibles tactiles confortables */
+	body.dzn-auth #dz-custom-register-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+	body.dzn-auth #dz-custom-register-form select,
+	body.dzn-auth #dz-cyber-form input:not([type="checkbox"]):not([type="hidden"]) { font-size: 16px !important; min-height: 48px; box-sizing: border-box; }
+
+	/* Pied de page du site : jamais plus large que l'écran */
+	body.dzn-auth #cyber-footer, body.dzn-auth #cyber-footer * { max-width: 100%; box-sizing: border-box; }
+}
+
+/* Dans l'appli des stores : pas de pied de page du site sur ces écrans, une ligne légale suffit */
+.dz-native body.dzn-auth #cyber-footer { display: none !important; }
+.dzn-legal-line { display: none; }
+.dz-native .dzn-legal-line { display: block; margin: 0 auto 24px; padding: 0 16px calc(12px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: #77778a; }
+.dzn-legal-line a { color: #9a9aac; text-decoration: underline; }
