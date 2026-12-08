@@ -47,8 +47,8 @@ html.dzn-m .dz-cyber-auth-viewport, html.dzn-m #agent-registration-wrapper {
 	position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex !important; flex-direction: column !important;
 	align-items: stretch !important; justify-content: flex-start !important; padding: calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)) !important; margin: 0 !important; overflow: visible !important; background: none !important;
 	left: auto !important; right: auto !important; top: auto !important; transform: none !important; width: 100% !important; max-width: 100% !important; }
-.dzn-logo { display: block; width: 92px; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(255,42,42,.45)); animation: dznFloat 4s ease-in-out infinite; }
-.dzn-logo img { display: block; width: 100%; height: auto; }
+.dzn-logo { display: flex; justify-content: center; width: 100%; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(255,42,42,.45)); animation: dznFloat 4s ease-in-out infinite; }
+html.dzn-m .dzn-logo img { display: block !important; width: auto !important; height: 76px !important; max-width: 100% !important; margin: 0 !important; object-fit: contain; }
 .dzn-h1 { margin: 14px 0 0 !important; text-align: center; font-family: Anton, Impact, 'Arial Narrow', sans-serif !important; font-weight: 400 !important; font-size: 40px !important; line-height: 1.02 !important; letter-spacing: 1px !important;
 	color: #fff !important; text-shadow: 0 0 18px rgba(255,80,80,.5); text-transform: uppercase; animation: dznIn .6s cubic-bezier(.2,.8,.2,1) both; }
 .dzn-h1 span { display: block; background: linear-gradient(180deg, #fff3b0, #ffc233 45%, #ff8a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,160,0,.5)); }
