@@ -3,8 +3,7 @@
    le site vu dans un navigateur (ordinateur ou téléphone) garde sa mise en page. */
 @font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/anton-latin-400.woff2') format('woff2'); }
 
-html.dzn-m, html.dzn-m body { background: #050507 !important; background-image: none !important; overflow-x: hidden; }
-@supports (overflow: clip) { html.dzn-m, html.dzn-m body { overflow-x: clip; } }
+html.dzn-m, html.dzn-m body { background: #050507 !important; background-image: none !important; height: 100% !important; overflow: hidden !important; overscroll-behavior: none; }
 
 /* Ce qui disparaît : en-tête du site, décors de l'ancienne page, gros pied de page */
 html.dzn-m .dzn-auth-top,
@@ -44,9 +43,15 @@ html.dzn-m:not(.dzn-ready) #agent-registration-wrapper { opacity: 0; }
 
 /* ---------- Mise en page commune ---------- */
 html.dzn-m .dz-cyber-auth-viewport, html.dzn-m #agent-registration-wrapper {
-	position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex !important; flex-direction: column !important;
-	align-items: stretch !important; justify-content: flex-start !important; padding: calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)) !important; margin: 0 !important; overflow: visible !important; background: none !important;
-	left: auto !important; right: auto !important; top: auto !important; transform: none !important; width: 100% !important; max-width: 100% !important; }
+	position: fixed !important; inset: 0 !important; z-index: 1 !important; height: auto !important; min-height: 0 !important; box-sizing: border-box; display: flex !important; flex-direction: column !important;
+	overflow-y: auto !important; overflow-x: hidden !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+	align-items: stretch !important; justify-content: flex-start !important; padding: calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)) !important; margin: 0 !important; background: none !important;
+	transform: none !important; width: auto !important; max-width: none !important; }
+html.dzn-m .dz-cyber-auth-viewport::-webkit-scrollbar, html.dzn-m #agent-registration-wrapper::-webkit-scrollbar { display: none; }
+html.dzn-m .dzn-off { display: none !important; }
+/* Rien ne se tasse : si ça ne tient pas, le script resserre (sinon le contenu déborderait des cartes) */
+html.dzn-m .dz-cyber-auth-viewport > *, html.dzn-m #agent-registration-wrapper > *, html.dzn-m .glass-terminal-container > *, html.dzn-m #dz-custom-register-form > * { flex-shrink: 0 !important; }
+html.dzn-m #agent-registration-wrapper > .glass-terminal-container, html.dzn-m #dz-custom-register-form { flex: 1 0 auto !important; }
 .dzn-logo { display: flex; justify-content: center; width: 100%; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(255,42,42,.45)); animation: dznFloat 4s ease-in-out infinite; }
 html.dzn-m .dzn-logo img { display: block !important; width: auto !important; height: 76px !important; max-width: 100% !important; margin: 0 !important; object-fit: contain; }
 .dzn-h1 { margin: 14px 0 0 !important; text-align: center; font-family: Anton, Impact, 'Arial Narrow', sans-serif !important; font-weight: 400 !important; font-size: 40px !important; line-height: 1.02 !important; letter-spacing: 1px !important;
@@ -146,7 +151,8 @@ html.dzn-m .dzn-step-anim { animation: dznIn .45s cubic-bezier(.2,.8,.2,1) both;
 
 /* ---------- Compléments ---------- */
 .dzn-head { text-align: center; }
-html.dzn-m .dzn-legal-line { display: block !important; }
+html.dzn-m .dzn-legal-line { display: none !important; }
+html.dzn-m .dzn-legal-line.dzn-legal { display: block !important; }
 html.dzn-m .dz-password-strength-meter, html.dzn-m #dz-password-status-text, html.dzn-m #dz-confirm-status-text { display: none !important; }
 html.dzn-m .dz-password-wrapper input, html.dzn-m .dz-input-icon-container input { padding-right: 52px !important; }
 .dzn-opt { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; color: #8b8b99; }
@@ -205,6 +211,79 @@ html.dzn-m #dz-cyber-form .dz-remember-me { display: flex !important; align-item
 html.dzn-m #dz-cyber-form .dz-remember-me input { flex: none; }
 .dzn-gold span { text-transform: uppercase; }
 .dzn-wtag { font-size: 13px !important; }
+
+
+/* ---------- Tout tient dans l'écran : resserrage choisi par le script (dzn-c1, puis dzn-c2) ---------- */
+html.dzn-m.dzn-c1 .dz-cyber-auth-viewport, html.dzn-m.dzn-c1 #agent-registration-wrapper { padding-top: calc(12px + env(safe-area-inset-top)) !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+html.dzn-m.dzn-c1 .dzn-logo img { height: 60px !important; }
+html.dzn-m.dzn-c1 .dzn-h1 { margin-top: 10px !important; font-size: 34px !important; }
+html.dzn-m.dzn-c1 .dzn-sub { margin-top: 6px !important; font-size: 13px !important; }
+html.dzn-m.dzn-c1 .dz-secure-cockpit, html.dzn-m.dzn-c1 .dzn-step-card { margin-top: 14px !important; padding: 15px !important; }
+html.dzn-m.dzn-c1 .dzn-step-4 { margin-top: 14px; }
+html.dzn-m.dzn-c1 #dz-cyber-form input[type="text"], html.dzn-m.dzn-c1 #dz-cyber-form input[type="password"],
+html.dzn-m.dzn-c1 #dz-custom-register-form input[type="text"], html.dzn-m.dzn-c1 #dz-custom-register-form input[type="email"],
+html.dzn-m.dzn-c1 #dz-custom-register-form input[type="password"], html.dzn-m.dzn-c1 #dz-custom-register-form input[type="tel"], html.dzn-m.dzn-c1 #dz-custom-register-form input[type="date"] { height: 46px !important; min-height: 46px; }
+html.dzn-m.dzn-c1 #dz-custom-register-form input[type="date"] { line-height: 46px; }
+html.dzn-m.dzn-c1 .dz-toggle-pwd, html.dzn-m.dzn-c1 .dz-toggle-password { top: 1px !important; }
+html.dzn-m.dzn-c1 .dz-input-field, html.dzn-m.dzn-c1 #dz-custom-register-form .dz-field { margin-bottom: 10px !important; }
+html.dzn-m.dzn-c1 .dz-secure-cockpit label, html.dzn-m.dzn-c1 #dz-custom-register-form .dz-field > label { margin-bottom: 5px !important; font-size: 12px !important; }
+html.dzn-m.dzn-c1 #wp-submit, html.dzn-m.dzn-c1 #dz-submit-button, html.dzn-m.dzn-c1 .dzn-next { height: 50px !important; font-size: 19px !important; }
+html.dzn-m.dzn-c1 .dzn-gold { height: 50px; margin-top: 12px; }
+html.dzn-m.dzn-c1 .dzn-legal { padding-top: 12px; }
+html.dzn-m.dzn-c1 .dz-action-area { margin-bottom: 10px !important; }
+html.dzn-m.dzn-c1 .dz-remember-me, html.dzn-m.dzn-c1 .dz-lost-pwd { min-height: 40px !important; }
+html.dzn-m.dzn-c1 .dzn-back { height: 40px; }
+html.dzn-m.dzn-c1 .dzn-rules { margin-top: 7px; }
+html.dzn-m.dzn-c1 .dzn-rule { padding: 4px 9px; font-size: 11px; }
+html.dzn-m.dzn-c1 .dz-field-explain { margin-top: 4px !important; font-size: 11px !important; }
+html.dzn-m.dzn-c1 .dzn-nav { padding-top: 14px; }
+html.dzn-m.dzn-c1 .dzn-step .dzrf-su, html.dzn-m.dzn-c1 .dzn-step .dzcl-su, html.dzn-m.dzn-c1 .dzn-step .dz-checkbox-group { margin-bottom: 8px !important; padding: 12px !important; }
+html.dzn-m.dzn-c1 .dzn-step .dzrf-su small, html.dzn-m.dzn-c1 .dzn-step .dzcl-su small { font-size: 12px !important; }
+html.dzn-m.dzn-c1 .dzn-step .dz-checkbox-container { padding-top: 8px !important; font-size: 12px !important; }
+
+html.dzn-m.dzn-c2 .dzn-logo img { height: 46px !important; }
+html.dzn-m.dzn-c2 .dzn-h1 { margin-top: 6px !important; font-size: 30px !important; }
+html.dzn-m.dzn-c2 .dzn-sub { display: none !important; }
+html.dzn-m.dzn-c2 .dz-secure-cockpit, html.dzn-m.dzn-c2 .dzn-step-card { margin-top: 10px !important; padding: 13px !important; }
+html.dzn-m.dzn-c2 .dzn-step-4 { margin-top: 10px; }
+html.dzn-m.dzn-c2 #dz-cyber-form input[type="text"], html.dzn-m.dzn-c2 #dz-cyber-form input[type="password"],
+html.dzn-m.dzn-c2 #dz-custom-register-form input[type="text"], html.dzn-m.dzn-c2 #dz-custom-register-form input[type="email"],
+html.dzn-m.dzn-c2 #dz-custom-register-form input[type="password"], html.dzn-m.dzn-c2 #dz-custom-register-form input[type="tel"], html.dzn-m.dzn-c2 #dz-custom-register-form input[type="date"] { height: 44px !important; min-height: 44px; }
+html.dzn-m.dzn-c2 #dz-custom-register-form input[type="date"] { line-height: 44px; }
+html.dzn-m.dzn-c2 .dz-toggle-pwd, html.dzn-m.dzn-c2 .dz-toggle-password { top: 0 !important; }
+html.dzn-m.dzn-c2 .dz-input-field, html.dzn-m.dzn-c2 #dz-custom-register-form .dz-field { margin-bottom: 8px !important; }
+html.dzn-m.dzn-c2 #wp-submit, html.dzn-m.dzn-c2 #dz-submit-button, html.dzn-m.dzn-c2 .dzn-next { height: 48px !important; font-size: 18px !important; }
+html.dzn-m.dzn-c2 .dzn-gold { height: 46px; margin-top: 10px; font-size: 15px; }
+html.dzn-m.dzn-c2 .dz-field-explain { display: none !important; }
+html.dzn-m.dzn-c2 .dzn-nav { padding-top: 10px; }
+html.dzn-m.dzn-c2 .dzn-nav > .dzn-login { margin-top: 8px !important; }
+html.dzn-m.dzn-c2 .dzn-step .dzrf-su small, html.dzn-m.dzn-c2 .dzn-step .dzcl-su small { display: none !important; }
+html.dzn-m.dzn-c2 .dzn-step .dzrf-msg { font-size: 11px !important; }
+html.dzn-m.dzn-c2 .dzn-chip { min-height: 36px !important; }
+
+
+html.dzn-m.dzn-c3 .dz-cyber-auth-viewport, html.dzn-m.dzn-c3 #agent-registration-wrapper { padding-top: calc(8px + env(safe-area-inset-top)) !important; padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; }
+html.dzn-m.dzn-c3 .dzn-logo img { height: 40px !important; }
+html.dzn-m.dzn-c3 .dzn-h1 { margin-top: 4px !important; font-size: 26px !important; }
+html.dzn-m.dzn-c3 .dzn-back { height: 36px; }
+html.dzn-m.dzn-c3 #dz-cyber-form input[type="text"], html.dzn-m.dzn-c3 #dz-cyber-form input[type="password"],
+html.dzn-m.dzn-c3 #dz-custom-register-form input[type="text"], html.dzn-m.dzn-c3 #dz-custom-register-form input[type="email"],
+html.dzn-m.dzn-c3 #dz-custom-register-form input[type="password"], html.dzn-m.dzn-c3 #dz-custom-register-form input[type="tel"], html.dzn-m.dzn-c3 #dz-custom-register-form input[type="date"] { height: 42px !important; min-height: 42px; }
+html.dzn-m.dzn-c3 #dz-custom-register-form input[type="date"] { line-height: 42px; }
+html.dzn-m.dzn-c3 .dz-toggle-pwd, html.dzn-m.dzn-c3 .dz-toggle-password { top: -1px !important; }
+html.dzn-m.dzn-c3 .dz-input-field, html.dzn-m.dzn-c3 #dz-custom-register-form .dz-field { margin-bottom: 6px !important; }
+html.dzn-m.dzn-c3 .dz-secure-cockpit label, html.dzn-m.dzn-c3 #dz-custom-register-form .dz-field > label { margin-bottom: 4px !important; font-size: 11px !important; }
+html.dzn-m.dzn-c3 .dz-secure-cockpit, html.dzn-m.dzn-c3 .dzn-step-card { margin-top: 8px !important; padding: 11px !important; }
+html.dzn-m.dzn-c3 .dzn-step-4 { margin-top: 8px; }
+html.dzn-m.dzn-c3 .dzn-rules { margin-top: 5px; }
+html.dzn-m.dzn-c3 .dzn-rule { padding: 3px 8px; }
+html.dzn-m.dzn-c3 #wp-submit, html.dzn-m.dzn-c3 #dz-submit-button, html.dzn-m.dzn-c3 .dzn-next { height: 46px !important; font-size: 17px !important; }
+html.dzn-m.dzn-c3 .dzn-nav { padding-top: 8px; }
+html.dzn-m.dzn-c3 .dzn-nav > .dzn-login { display: none !important; }
+html.dzn-m.dzn-c3 .dzn-step .dzrf-su, html.dzn-m.dzn-c3 .dzn-step .dzcl-su, html.dzn-m.dzn-c3 .dzn-step .dz-checkbox-group { margin-bottom: 6px !important; padding: 10px !important; }
+html.dzn-m.dzn-c3 .dzn-step .dz-checkbox-container { padding-top: 6px !important; }
+html.dzn-m.dzn-c3 .dzn-chip { min-height: 34px !important; padding: 0 12px !important; }
+html.dzn-m.dzn-c3 .dzn-gold { height: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
 	.dzn-ceil, .dzn-floor, .dzn-halo, .dzn-bst, .dzn-fall, .dzn-logo, .dzn-h1, .dzn-card, html.dzn-m .dz-secure-cockpit, .dzn-gold, .dzn-wb::before, .dzn-wb img, .dzn-p, html.dzn-m .dzn-step-anim { animation: none !important; }

@@ -21,6 +21,33 @@
 	function ready() { H.classList.add('dzn-ready'); }
 	function replay(node) { if (!node) { return; } node.style.animation = 'none'; void node.offsetWidth; node.style.animation = ''; }
 
+	// Tout doit tenir dans l'écran : on resserre (dzn-c1 puis dzn-c2) tant que le contenu dépasse.
+	// Mesure sans tenir compte des animations ; jamais pendant que le clavier est ouvert.
+	var maxH = 0, lastH = 0;
+	function overflows(box) {
+		var bottom = 0;
+		all(box.children).forEach(function (c) { if (c.offsetParent !== null) { bottom = Math.max(bottom, c.offsetTop + c.offsetHeight); } });
+		return bottom + parseFloat(getComputedStyle(box).paddingBottom || 0) > box.clientHeight + 1;
+	}
+	function fitter(box, tooBig) {
+		return function () {
+			var h = window.innerHeight;
+			if (h < maxH - 80 || (lastH && Math.abs(h - lastH) < 80)) { return; } // clavier ouvert / refermé : on ne touche à rien
+			maxH = Math.max(maxH, h); lastH = h;
+			H.classList.remove('dzn-c1', 'dzn-c2', 'dzn-c3');
+			for (var lv = 1; lv <= 3 && tooBig(box); lv++) { H.classList.add('dzn-c' + lv); }
+		};
+	}
+
+	// Seul l'écran de l'appli reste : les autres blocs de la page (en-tête, pied de page, marges) sont masqués
+	function isolate(box) {
+		var root = box.closest('.elementor') || document.body, e = box;
+		while (e && e !== root && e.parentElement) {
+			all(e.parentElement.children).forEach(function (c) { if (c !== e && !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(c.tagName)) { c.classList.add('dzn-off'); } });
+			e = e.parentElement;
+		}
+	}
+
 	function background(boosters) {
 		if (document.querySelector('body > .dzn-bg')) { return; }
 		var b = el('div', 'dzn-bg', '<div class="dzn-ceil-w"><div class="dzn-ceil"></div></div><div class="dzn-halo"></div><div class="dzn-floor-w"><div class="dzn-floor"></div><div class="dzn-horizon"></div></div>');
@@ -84,6 +111,8 @@
 		var t = 0;
 		try { t = parseInt(sessionStorage.getItem(KEY) || '0', 10); } catch (e) { t = 0; }
 		if (t && Date.now() - t < 15 * 60 * 1000 && !/[?&]login_error=/.test(location.search)) { welcome(); }
+		isolate(vp);
+		return fitter(vp, overflows);
 	}
 
 	function welcome() {
@@ -179,7 +208,6 @@
 		var already = el('p', 'dzn-login', 'Déjà un compte ? <a href="' + loginHref + '">Me connecter</a>');
 		nav.appendChild(already);
 		form.appendChild(nav);
-		legal(wrap);
 
 		// Textes et aides
 		function label(name, text, opt) { var f = field(name), l = f && f.querySelector(':scope > label'); if (l) { l.innerHTML = text + (opt ? ' <em class="dzn-opt">facultatif</em>' : ''); } }
@@ -206,12 +234,14 @@
 		relabel('dz_subscribe_newsletter_email', 'Je veux recevoir les actus du réseau et les jeux concours par e-mail');
 		relabel('dz_subscribe_newsletter_sms', 'Je veux recevoir les alertes de recharge et de drops par SMS');
 
-		// Mot de passe : une seule saisie (la confirmation suit toute seule), règles en direct
+		// Mot de passe + confirmation (comme sur le site), règles et correspondance en direct
 		var pw = document.getElementById('dz_pass_input') || q('dz_password'), cf = document.getElementById('dz_confirm_input') || q('dz_password_confirm');
-		var cff = cf && cf.closest('.dz-field');
-		if (cff) { cff.classList.add('dzn-hide-native'); cff.setAttribute('aria-hidden', 'true'); cf.tabIndex = -1; }
+		label('dz_password_confirm', 'Confirme ton mot de passe'); ph('dz_password_confirm', '••••••••');
+		if (cf) { cf.setAttribute('autocomplete', 'new-password'); }
 		var rules = el('div', 'dzn-rules', '<span class="dzn-rule" data-r="len">8 caractères</span><span class="dzn-rule" data-r="up">1 majuscule</span><span class="dzn-rule" data-r="num">1 chiffre</span>');
+		var same = el('div', 'dzn-rules', '<span class="dzn-rule" data-r="same">Identiques</span>');
 		if (pw) { pw.closest('.dz-field').appendChild(rules); }
+		if (cf) { cf.closest('.dz-field').appendChild(same); }
 		function pwOk(v) { return v.length >= 8 && /[A-Z]/.test(v) && /[0-9]/.test(v); }
 		function syncPw() {
 			if (!pw) { return; }
@@ -219,22 +249,24 @@
 			rules.querySelector('[data-r="len"]').classList.toggle('ok', v.length >= 8);
 			rules.querySelector('[data-r="up"]').classList.toggle('ok', /[A-Z]/.test(v));
 			rules.querySelector('[data-r="num"]').classList.toggle('ok', /[0-9]/.test(v));
-			if (cf && cf.value !== v) { cf.value = v; cf.dispatchEvent(new Event('input', { bubbles: true })); }
+			if (cf) { same.querySelector('[data-r="same"]').classList.toggle('ok', !!v && cf.value === v); }
 		}
-		if (pw) { pw.addEventListener('input', syncPw); pw.addEventListener('change', syncPw); setTimeout(syncPw, 300); }
-		// Œil du mot de passe : icône dessinée (au lieu de l'emoji), même comportement
+		[pw, cf].forEach(function (i) { if (i) { i.addEventListener('input', syncPw); i.addEventListener('change', syncPw); } });
+		setTimeout(syncPw, 300);
+		// Œil des mots de passe : icône dessinée (au lieu de l'emoji), même comportement
 		var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 		var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
-		var eye = pw && pw.closest('.dz-field').querySelector('.dz-toggle-password');
-		if (eye) {
+		[pw, cf].forEach(function (inp) {
+			var eye = inp && inp.closest('.dz-field').querySelector('.dz-toggle-password');
+			if (!eye) { return; }
 			eye.removeAttribute('onclick');
 			eye.classList.add('dzn-toggle-svg');
 			eye.setAttribute('role', 'button'); eye.setAttribute('tabindex', '0'); eye.setAttribute('aria-label', 'Afficher le mot de passe');
 			eye.innerHTML = EYE;
-			var flip = function () { var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.innerHTML = show ? EYE_OFF : EYE; eye.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); };
+			var flip = function () { var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; eye.innerHTML = show ? EYE_OFF : EYE; eye.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); };
 			eye.addEventListener('click', flip);
 			eye.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
-		}
+		});
 
 		// Listes de choix en pastilles (la liste d'origine reste dans le formulaire, cachée)
 		function chips(name, names) {
@@ -278,7 +310,8 @@
 		var CHECK = {
 			1: [['dz_email', function (i) { return !i.value.trim() ? 'Ton e-mail est requis.' : (i.checkValidity() ? '' : 'Cet e-mail n’a pas l’air valide.'); }],
 				['dz_username', 'Choisis un identifiant.'],
-				['dz_password', function (i) { return pwOk(i.value) ? '' : 'Il faut au moins 8 caractères, 1 majuscule et 1 chiffre.'; }]],
+				['dz_password', function (i) { return pwOk(i.value) ? '' : 'Il faut au moins 8 caractères, 1 majuscule et 1 chiffre.'; }],
+				['dz_password_confirm', function (i) { return !i.value ? 'Confirme ton mot de passe.' : (pw && i.value !== pw.value ? 'Les deux mots de passe ne sont pas identiques.' : ''); }]],
 			2: [['dz_firstname', 'Ton prénom est requis.'], ['dz_lastname', 'Ton nom est requis.'], ['dz_birthdate', 'Ta date de naissance est requise.']],
 			3: [['dz_favorite_tcg', 'Choisis ton TCG préféré.'], ['dz_fav_character', 'Dis-nous ton personnage favori.'], ['dz_how_known', 'Dis-nous comment tu nous as connus.']]
 		};
@@ -377,11 +410,31 @@
 		}
 
 		show(1);
+		isolate(wrap);
+		// Le resserrage est choisi pour l'étape la plus haute : la taille ne change pas d'une étape à l'autre
+		return fitter(wrap, function (box) {
+			var big = false;
+			steps.forEach(function (st, k) {
+				steps.forEach(function (o, j) { o.classList.toggle('on', j === k); });
+				next.hidden = k === 3; if (subWrap) { subWrap.hidden = k !== 3; } already.hidden = k !== 0;
+				if (overflows(box)) { big = true; }
+			});
+			steps.forEach(function (o, j) { o.classList.toggle('on', j === cur - 1); });
+			next.hidden = cur === 4; if (subWrap) { subWrap.hidden = cur !== 4; } already.hidden = cur !== 1;
+			return big;
+		});
 	}
 
 	var login = document.getElementById('dz-cyber-form');
 	var reg = document.getElementById('dz-custom-register-form');
+	var fit = null;
 	try {
-		if (reg) { initRegister(reg); } else if (login) { initLogin(login); }
-	} finally { ready(); }
+		if (reg) { fit = initRegister(reg); } else if (login) { fit = initLogin(login); }
+	} catch (e) { ready(); throw e; }
+	function settle() { try { if (fit) { fit(); } } finally { ready(); } }
+	var dom = document.readyState === 'loading' ? new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); }) : Promise.resolve();
+	var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+	Promise.all([dom, fonts]).then(function () { setTimeout(settle, 0); }, settle);
+	window.addEventListener('resize', function () { if (fit) { fit(); } });
+	window.addEventListener('orientationchange', function () { maxH = 0; lastH = 0; });
 })();
