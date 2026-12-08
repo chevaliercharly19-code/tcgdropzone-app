@@ -65,7 +65,8 @@ html.dzn-lock, html.dzn-lock body { overflow: hidden; }
 
 /* Carte des bornes */
 .dzn-map { position: relative; height: 220px; margin: 0 0 14px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(190, 0, 0, .45); background: #0b0b0e; box-shadow: 0 0 24px rgba(190, 0, 0, .18); }
-.dzn-map-in { position: absolute; inset: 0; }
+/* La feuille de MapLibre (chargée après) met « position: relative » sur la carte : sans ça elle faisait 0 px de haut */
+.dzn-map > .dzn-map-in { position: absolute !important; inset: 0; width: 100%; height: 100%; }
 .dzn-map-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a8a99; font-size: 13px; pointer-events: none; }
 .dzn-map .maplibregl-ctrl-attrib { font-size: 10px; background: rgba(0, 0, 0, .55) !important; color: #aaa; }
 .dzn-map .maplibregl-ctrl-attrib a { color: #ccc; }

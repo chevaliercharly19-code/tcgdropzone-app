@@ -280,7 +280,7 @@
 	/* ================================================================== */
 
 	var ML_VER = '5.24.1';
-	var mapBox = null, mapObj = null, mapMarkers = {}, mapLib = null, mapData = null, mapSel = '', mapList = null;
+	var mapBox = null, mapObj = null, mapMarkers = {}, mapLib = null, mapLib0 = null, mapData = null, mapSel = '', mapList = null;
 	function loadLib() {
 		if (mapLib) { return mapLib; }
 		mapLib = new Promise(function (ok, ko) {
@@ -320,7 +320,11 @@
 		if (!mapObj) { return; }
 		var sel = list.filter(function (b) { return b.slug === mapSel; })[0];
 		Object.keys(mapMarkers).forEach(function (k) { mapMarkers[k].getElement().classList.toggle('is-on', k === mapSel); });
-		if (sel) { mapObj.flyTo({ center: [sel.geo[1], sel.geo[0]], zoom: 12.5, speed: 1.4 }); }
+		if (sel) { mapObj.flyTo({ center: [sel.geo[1], sel.geo[0]], zoom: 12.5, speed: 1.4 }); return; }
+		// Aucune borne choisie : on montre toutes les bornes
+		var b = new mapLib0.LngLatBounds();
+		list.forEach(function (x) { b.extend([x.geo[1], x.geo[0]]); });
+		if (!b.isEmpty()) { mapObj.fitBounds(b, { padding: 40, maxZoom: 11, duration: 0 }); }
 	}
 	function mountMap() {
 		var list = document.querySelector('.dzm-bornes');
@@ -340,6 +344,7 @@
 		mapSel = slug;
 		Promise.all([loadLib(), loadGeo()]).then(function (r) {
 			var ml = r[0], bornes = r[1];
+			mapLib0 = ml;
 			if (!bornes.length) { mapBox.hidden = true; return; }
 			if (!mapObj) {
 				var c = bornes[0].geo;
@@ -350,7 +355,18 @@
 					cooperativeGestures: false, dragRotate: false, pitchWithRotate: false
 				});
 				mapObj.touchZoomRotate.disableRotation();
-				mapObj.on('load', function () { var w = mapBox.querySelector('.dzn-map-wait'); if (w) { w.remove(); } });
+				// L'écran Bornes peut être caché à la création (panneau fermé) : la carte se recale dès que sa taille change
+				var lastW = mapBox.clientWidth;
+				if (window.ResizeObserver) {
+					new ResizeObserver(function () {
+						if (!mapObj) { return; }
+						var w = mapBox.clientWidth, wasHidden = !lastW && w;
+						lastW = w;
+						mapObj.resize();
+						if (wasHidden) { focusMap(bornes); }
+					}).observe(mapBox);
+				}
+				mapObj.on('load', function () { var w = mapBox.querySelector('.dzn-map-wait'); if (w) { w.remove(); } mapObj.resize(); focusMap(bornes); });
 				bornes.forEach(function (b) {
 					var el = document.createElement('button');
 					el.type = 'button'; el.className = 'dzn-pin'; el.setAttribute('aria-label', b.name);
