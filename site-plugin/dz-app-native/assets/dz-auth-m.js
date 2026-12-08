@@ -4,7 +4,8 @@
 (function () {
 	'use strict';
 	var H = document.documentElement;
-	if (!H.classList.contains('dzn-m')) { return; }
+	if (!H.classList.contains('dzn-m') || window.dznAuthM) { return; }
+	window.dznAuthM = 1;
 
 	var BOOSTER = '/wp-content/uploads/2026/10/booster-tcg-dropzone-5-cartes.webp';
 	var LOGO = '/wp-content/uploads/elementor/thumbs/TCG-Drop-Zone-logo2-scaled-ru49btrvmq7dgw7sm6zet0lav3ysnbltmjht878rqg.png';
@@ -25,8 +26,13 @@
 		var b = el('div', 'dzn-bg', '<div class="dzn-ceil-w"><div class="dzn-ceil"></div></div><div class="dzn-halo"></div><div class="dzn-floor-w"><div class="dzn-floor"></div><div class="dzn-horizon"></div></div>');
 		b.setAttribute('aria-hidden', 'true');
 		if (boosters) {
-			b.insertAdjacentHTML('beforeend', '<img class="dzn-bst" alt="" src="' + BOOSTER + '" style="left:-24px;top:12%;rotate:-14deg">' +
-				'<img class="dzn-bst" alt="" src="' + BOOSTER + '" style="right:-26px;top:55%;rotate:12deg;animation-delay:-2s">');
+			// Boosters qui tombent, comme sur la version ordinateur, en plus petit (x, durée, départ, taille, rotation, flou)
+			[['6%', 30, 0, 0.7, 15, 2], ['84%', 26, -7, 0.75, -20, 2], ['26%', 20, -3, 0.9, -10, 1], ['60%', 24, -15, 0.8, 8, 1],
+				['12%', 15, -5, 1.1, -5, 0], ['72%', 17, -11, 1.15, 22, 0], ['44%', 28, -20, 0.65, -14, 2.5]].forEach(function (f) {
+				var i = el('img', 'dzn-fall'); i.alt = ''; i.src = BOOSTER;
+				i.style.cssText = '--x:' + f[0] + ';--d:' + f[1] + 's;--dl:' + f[2] + 's;--s:' + f[3] + ';--r:' + f[4] + 'deg' + (f[5] ? ';filter:blur(' + f[5] + 'px)' : '');
+				b.appendChild(i);
+			});
 		}
 		document.body.insertBefore(b, document.body.firstChild);
 	}
