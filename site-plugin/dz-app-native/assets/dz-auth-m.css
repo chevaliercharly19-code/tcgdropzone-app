@@ -1,0 +1,207 @@
+/* DropZone App native — Connexion et Inscription dans l'appli des stores (maquette validée le 08/12/2026).
+   Tout est sous html.dzn-m, posé dans le <head> seulement quand la page est ouverte dans l'appli :
+   le site vu dans un navigateur (ordinateur ou téléphone) garde sa mise en page. */
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/anton-latin-400.woff2') format('woff2'); }
+
+html.dzn-m, html.dzn-m body { background: #050507 !important; background-image: none !important; overflow-x: hidden; }
+@supports (overflow: clip) { html.dzn-m, html.dzn-m body { overflow-x: clip; } }
+
+/* Ce qui disparaît : en-tête du site, décors de l'ancienne page, gros pied de page */
+html.dzn-m .dzn-auth-top,
+html.dzn-m .dz-ecg-wave-layer,
+html.dzn-m #agent-registration-wrapper > .ambient-glow,
+html.dzn-m #agent-registration-wrapper > .falling-boosters-bg,
+html.dzn-m .dz-auth-title, html.dzn-m .dz-auth-subtitle, html.dzn-m .dz-login-footer,
+html.dzn-m .terminal-header,
+html.dzn-m #cyber-footer { display: none !important; }
+html.dzn-m .elementor { position: relative; z-index: 1; }
+html.dzn-m:not(.dzn-ready) .dz-cyber-auth-viewport,
+html.dzn-m:not(.dzn-ready) #agent-registration-wrapper { opacity: 0; }
+
+/* ---------- Fond animé : la grille des bornes ---------- */
+.dzn-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #050507; }
+.dzn-ceil-w { position: absolute; left: 0; right: 0; top: 0; height: 150px; perspective: 300px; perspective-origin: 50% 100%; overflow: hidden; }
+.dzn-ceil { position: absolute; left: -150%; right: -150%; bottom: 0; height: 1000px; transform-origin: 50% 100%; transform: rotateX(-80deg);
+	background-image: linear-gradient(rgba(120,90,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(120,90,255,.5) 1px, transparent 1px); background-size: 30px 30px;
+	-webkit-mask-image: linear-gradient(to top, transparent, #000 70%); mask-image: linear-gradient(to top, transparent, #000 70%); animation: dznCeil 1.6s linear infinite; }
+.dzn-halo { position: absolute; left: 50%; top: 36%; width: 640px; height: 440px; margin: -220px 0 0 -320px; border-radius: 50%; background: radial-gradient(closest-side, rgba(190,0,0,.45), rgba(190,0,0,0)); animation: dznGlow 3s ease-in-out infinite; }
+.dzn-floor-w { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; perspective: 320px; perspective-origin: 50% 0%; overflow: hidden; }
+.dzn-floor { position: absolute; left: -150%; right: -150%; top: 0; height: 1400px; transform-origin: 50% 0; transform: rotateX(78deg);
+	background-image: linear-gradient(rgba(255,40,40,.85) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,40,40,.85) 1.5px, transparent 1.5px); background-size: 34px 34px;
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%); mask-image: linear-gradient(to bottom, transparent, #000 20%); animation: dznFloor 1.1s linear infinite; }
+.dzn-horizon { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #ff2a2a; box-shadow: 0 0 18px 4px rgba(255,42,42,.55); }
+.dzn-bst { position: absolute; width: 86px; opacity: .5; filter: drop-shadow(0 0 16px rgba(255,42,42,.5)); animation: dznFloat 4s ease-in-out infinite; }
+@keyframes dznFloor { to { background-position: 0 34px; } }
+@keyframes dznCeil { to { background-position: 0 -30px; } }
+@keyframes dznGlow { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes dznFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes dznIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes dznRise { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-80vh); opacity: 0; } }
+
+/* ---------- Mise en page commune ---------- */
+html.dzn-m .dz-cyber-auth-viewport, html.dzn-m #agent-registration-wrapper {
+	position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex !important; flex-direction: column !important;
+	align-items: stretch !important; justify-content: flex-start !important; padding: calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)) !important; margin: 0 !important; overflow: visible !important; background: none !important;
+	left: auto !important; right: auto !important; top: auto !important; transform: none !important; width: 100% !important; max-width: 100% !important; }
+.dzn-logo { display: block; width: 92px; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(255,42,42,.45)); animation: dznFloat 4s ease-in-out infinite; }
+.dzn-logo img { display: block; width: 100%; height: auto; }
+.dzn-h1 { margin: 14px 0 0 !important; text-align: center; font-family: Anton, Impact, 'Arial Narrow', sans-serif !important; font-weight: 400 !important; font-size: 40px !important; line-height: 1.02 !important; letter-spacing: 1px !important;
+	color: #fff !important; text-shadow: 0 0 18px rgba(255,80,80,.5); text-transform: uppercase; animation: dznIn .6s cubic-bezier(.2,.8,.2,1) both; }
+.dzn-h1 span { display: block; background: linear-gradient(180deg, #fff3b0, #ffc233 45%, #ff8a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,160,0,.5)); }
+.dzn-sub { margin: 8px 0 0 !important; text-align: center; font: 500 13.5px/1.45 Montserrat, system-ui, sans-serif !important; color: #b9b9c6 !important; }
+.dzn-card, html.dzn-m .dz-secure-cockpit {
+	position: relative; box-sizing: border-box; width: 100% !important; max-width: 480px !important; margin: 18px auto 0 !important; padding: 18px !important; border-radius: 20px !important;
+	border: 1px solid rgba(255,255,255,.09) !important; background: #0c0c11 !important; box-shadow: 0 18px 50px rgba(0,0,0,.6) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+	animation: dznIn .6s .1s cubic-bezier(.2,.8,.2,1) both; }
+html.dzn-m .dz-secure-cockpit::before, html.dzn-m .dz-secure-cockpit::after { display: none !important; }
+
+/* Champs */
+html.dzn-m .dz-secure-cockpit label, html.dzn-m #dz-custom-register-form .dz-field > label {
+	display: block; margin: 0 0 7px !important; font: 700 12.5px/1.2 Montserrat, sans-serif !important; letter-spacing: .3px !important; color: #d8d8e0 !important; text-transform: uppercase; }
+html.dzn-m #dz-cyber-form input[type="text"], html.dzn-m #dz-cyber-form input[type="password"],
+html.dzn-m #dz-custom-register-form input[type="text"], html.dzn-m #dz-custom-register-form input[type="email"],
+html.dzn-m #dz-custom-register-form input[type="password"], html.dzn-m #dz-custom-register-form input[type="tel"], html.dzn-m #dz-custom-register-form input[type="date"] {
+	display: block; width: 100% !important; height: 50px !important; min-height: 50px; box-sizing: border-box !important; padding: 0 16px !important; margin: 0 !important; border-radius: 13px !important;
+	border: 1px solid rgba(255,255,255,.11) !important; background: #050508 !important; color: #f4f4f6 !important; font: 500 16px Montserrat, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; box-shadow: none !important; -webkit-appearance: none; appearance: none; }
+html.dzn-m #dz-cyber-form input::placeholder, html.dzn-m #dz-custom-register-form input::placeholder { color: #6f6f7e !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.dzn-m #dz-cyber-form input:focus, html.dzn-m #dz-custom-register-form input:focus { outline: none !important; border-color: #ff2a2a !important; box-shadow: 0 0 0 3px rgba(255,42,42,.25), 0 0 18px rgba(255,42,42,.25) !important; }
+html.dzn-m #dz-custom-register-form input[type="date"] { line-height: 50px; color-scheme: dark; }
+html.dzn-m .dz-input-field, html.dzn-m #dz-custom-register-form .dz-field { margin: 0 0 12px !important; width: 100% !important; }
+html.dzn-m .dz-password-wrapper, html.dzn-m .dz-input-icon-container { position: relative; }
+html.dzn-m .dz-toggle-pwd, html.dzn-m .dz-toggle-password { position: absolute !important; right: 3px !important; top: 3px !important; transform: none !important; width: 44px !important; height: 44px !important;
+	display: flex !important; align-items: center; justify-content: center; background: none !important; border: 0 !important; color: #a6a6b4 !important; font-size: 18px; cursor: pointer; }
+html.dzn-m .dz-field-explain, html.dzn-m #dz-password-status-text { display: block; margin-top: 6px !important; font: 500 11.5px/1.4 Montserrat, sans-serif !important; color: #8b8b99 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.dzn-err-msg { display: block; margin-top: 6px; font: 600 12px/1.4 Montserrat, sans-serif; color: #ff6b6b; }
+html.dzn-m .dzn-invalid { border-color: #ff4d4d !important; }
+
+/* Ligne « Rester connecté / Mot de passe oublié » */
+html.dzn-m .dz-action-area { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px !important; }
+html.dzn-m .dz-remember-me { display: flex !important; line-height: 1.2 !important; padding: 0 !important; align-items: center; gap: 9px; min-height: 44px; margin: 0 !important; font: 600 13px Montserrat, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #d8d8e0 !important; }
+html.dzn-m .dz-remember-me input { width: 19px !important; height: 19px !important; margin: 0 !important; accent-color: #d40000; -webkit-appearance: auto; appearance: auto; }
+html.dzn-m .dz-lost-pwd { display: flex; margin: 0 !important; padding: 0 !important; line-height: 1.2 !important; align-items: center; min-height: 44px; font: 600 13px Montserrat, sans-serif !important; color: #ff5252 !important; text-decoration: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+/* Boutons : rouge plein, simple lueur néon */
+html.dzn-m #wp-submit, html.dzn-m #dz-submit-button, .dzn-next {
+	display: flex !important; align-items: center; justify-content: center; gap: 10px; width: 100% !important; height: 54px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 14px !important;
+	background: #d40000 !important; color: #fff !important; font: 400 20px Anton, Impact, 'Arial Narrow', sans-serif !important; letter-spacing: 1.5px !important; text-transform: uppercase; box-shadow: 0 0 22px rgba(255,30,30,.45) !important; cursor: pointer; }
+html.dzn-m #dz-submit-button[disabled] { opacity: .45; box-shadow: none !important; }
+html.dzn-m #wp-submit::before, html.dzn-m #wp-submit::after, html.dzn-m #dz-submit-button::before, html.dzn-m #dz-submit-button::after { display: none !important; }
+.dzn-gold { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; max-width: 480px; height: 54px; margin: 16px auto 0; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(255,194,51,.55);
+	background: rgba(20,14,2,.85); color: #ffc233 !important; font: 400 16px Anton, Impact, 'Arial Narrow', sans-serif; letter-spacing: .8px; text-decoration: none !important; box-shadow: 0 0 22px rgba(255,170,0,.22); animation: dznIn .6s .2s cubic-bezier(.2,.8,.2,1) both; }
+.dzn-legal { margin: auto 0 0; padding-top: 18px; text-align: center; font: 500 11.5px Montserrat, sans-serif; color: #9a9aac; }
+.dzn-legal a { color: #b9b9c6 !important; text-decoration: underline; }
+
+/* ---------- Inscription en 4 étapes ---------- */
+html.dzn-m .glass-terminal-container { flex: 1; display: flex; flex-direction: column; width: 100% !important; max-width: 480px !important; margin: 0 auto !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.dzn-m .glass-terminal-container::before, html.dzn-m .glass-terminal-container::after { display: none !important; }
+html.dzn-m #dz-custom-register-form { flex: 1; display: flex; flex-direction: column; }
+.dzn-top { display: flex; align-items: center; justify-content: space-between; }
+.dzn-back { width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #f4f4f6; cursor: pointer; }
+.dzn-stepno { font: 700 12px Montserrat, sans-serif; letter-spacing: 1.2px; color: #a6a6b4; }
+.dzn-prog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+.dzn-prog i { height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); transition: background .3s, box-shadow .3s; }
+.dzn-prog i.on { background: #ff2a2a; box-shadow: 0 0 8px rgba(255,42,42,.7); }
+.dzn-step { display: none; }
+.dzn-step.on { display: block; }
+html.dzn-m #dz-custom-register-form .dz-form-grid, html.dzn-m #dz-custom-register-form .dz-checkbox-group { display: block !important; margin: 0 !important; }
+.dzn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dzn-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.dzn-chip { min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.13); background: #050508; color: #d8d8e0; font: 600 13px Montserrat, sans-serif; cursor: pointer; }
+.dzn-chip[aria-pressed="true"] { border-color: #ff2a2a; background: rgba(212,0,0,.28); color: #fff; font-weight: 700; box-shadow: 0 0 14px rgba(255,42,42,.35); }
+html.dzn-m .dzn-hide-native { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; opacity: 0 !important; pointer-events: none; }
+.dzn-nav { margin-top: auto; padding-top: 18px; }
+.dzn-login { margin: 12px 0 0; text-align: center; font: 500 13px Montserrat, sans-serif; color: #a6a6b4; }
+.dzn-login a { color: #ff5252 !important; font-weight: 700; text-decoration: none !important; }
+html.dzn-m .dz-submit-container { margin: 0 !important; padding: 0 !important; }
+html.dzn-m .dz-submit-container > a, html.dzn-m .dz-submit-container .dz-login-link { display: none !important; }
+html.dzn-m #dz-registration-alert-container:not(:empty) { margin: 14px 0 0; }
+/* Photo de profil */
+html.dzn-m .dz-avatar-field .dz-file-upload-wrapper { display: flex !important; align-items: center; gap: 12px; }
+html.dzn-m .dz-file-btn { display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 16px !important; border-radius: 12px !important; border: 1px dashed rgba(255,194,51,.6) !important; background: #050508 !important; color: #ffc233 !important; font: 700 13px Montserrat, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; box-shadow: none !important; }
+/* Parrainage, carte liée, cases à cocher : cartes de l'étape 4 */
+html.dzn-m .dzn-step .dzrf-su, html.dzn-m .dzn-step .dzcl-su, html.dzn-m .dzn-step .dz-checkbox-group { margin: 0 0 10px !important; padding: 14px !important; border-radius: 18px !important; border: 1px solid rgba(255,255,255,.09) !important; background: #0c0c11 !important; box-shadow: none !important; }
+html.dzn-m .dzn-step .dzrf-su { border-color: rgba(255,194,51,.4) !important; }
+html.dzn-m .dzn-step .dz-checkbox-container { display: flex !important; align-items: flex-start; gap: 11px; min-height: 40px; margin: 0 !important; padding: 8px 0 0 !important; font: 500 13px/1.4 Montserrat, sans-serif !important; color: #d8d8e0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.dzn-m .dz-checkbox-container input { position: static !important; width: 21px !important; height: 21px !important; margin: 0 !important; flex: none; opacity: 1 !important; accent-color: #d40000; -webkit-appearance: auto; appearance: auto; }
+html.dzn-m .dz-checkbox-container .dz-checkmark { display: none !important; }
+html.dzn-m .dzn-step.on.dzn-step-4 { display: block; }
+html.dzn-m .dzn-step-card { padding: 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,.09); background: #0c0c11; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+html.dzn-m .dzn-step-anim { animation: dznIn .45s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---------- Bienvenue (après l'inscription) ---------- */
+.dzn-welcome { position: fixed; inset: 0; z-index: 2147482500; display: flex; flex-direction: column; box-sizing: border-box; padding: calc(40px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); text-align: center; color: #f4f4f6; overflow-y: auto; }
+.dzn-welcome .dzn-bg { position: absolute; }
+.dzn-welcome > :not(.dzn-bg) { position: relative; }
+.dzn-wb { position: relative; align-self: center; margin-top: 18px; width: 150px; height: 230px; display: flex; align-items: center; justify-content: center; }
+.dzn-wb::before { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,194,51,.55), rgba(255,194,51,0)); animation: dznGlow 3s ease-in-out infinite; }
+.dzn-wb img { position: relative; width: 136px; height: auto; rotate: -6deg; filter: drop-shadow(0 0 26px rgba(255,170,0,.7)); animation: dznFloat 4s ease-in-out infinite; }
+.dzn-wgain { margin: 14px 0 0; font: 400 30px Anton, Impact, 'Arial Narrow', sans-serif; letter-spacing: 1px; background: linear-gradient(180deg, #fff3b0, #ffc233 45%, #ff8a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,160,0,.5)); }
+.dzn-wtext { margin: 8px auto 0; max-width: 340px; font: 500 14px/1.5 Montserrat, sans-serif; color: #d8d8e0; }
+.dzn-welcome .dzn-next { margin-top: auto !important; text-decoration: none; }
+.dzn-p { position: absolute; bottom: -10px; border-radius: 50%; animation: dznRise 6s linear infinite; }
+
+/* ---------- Compléments ---------- */
+.dzn-head { text-align: center; }
+html.dzn-m .dzn-legal-line { display: block !important; }
+html.dzn-m .dz-password-strength-meter, html.dzn-m #dz-password-status-text, html.dzn-m #dz-confirm-status-text { display: none !important; }
+html.dzn-m .dz-password-wrapper input, html.dzn-m .dz-input-icon-container input { padding-right: 52px !important; }
+.dzn-opt { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; color: #8b8b99; }
+.dzn-rules { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.dzn-rule { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); font: 600 11.5px Montserrat, sans-serif; color: #8b8b99; transition: color .2s, border-color .2s, background .2s; }
+.dzn-rule.ok { border-color: rgba(61,255,154,.45); background: rgba(0,200,100,.1); color: #3dff9a; }
+.dzn-rule.ok::before { content: "✓ "; }
+.dzn-regtop { margin-bottom: 2px; }
+html.dzn-m #dz-custom-register-form .dz-form-grid:empty { display: none !important; }
+html.dzn-m .dzn-step-card { margin-top: 18px; }
+html.dzn-m .dzn-step-4 { margin-top: 18px; }
+html.dzn-m .dzn-pair .dz-field { margin-bottom: 12px !important; }
+html.dzn-m .dzn-step-card > .dz-field:last-child, html.dzn-m .dzn-step-card > .dzn-pair:last-child .dz-field { margin-bottom: 0 !important; }
+html.dzn-m .dzn-bad .dzn-chips .dzn-chip { border-color: rgba(255,77,77,.6); }
+html.dzn-m #dz-file-display-area { font: 500 12px Montserrat, sans-serif; color: #8b8b99; }
+html.dzn-m .dz-avatar-preview-cockpit { position: relative; display: inline-flex; }
+html.dzn-m .dz-avatar-img { width: 46px !important; height: 46px !important; border-radius: 50% !important; object-fit: cover; border: 2px solid #ffc233 !important; }
+html.dzn-m #dz_avatar { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; }
+html.dzn-m .dz-avatar-field .dz-file-upload-align-container { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html.dzn-m .dz-optional-tag { display: none !important; }
+html.dzn-m .dzn-step .dz-checkbox-container:first-child { padding-top: 0 !important; }
+.dzn-cbt a { color: #ff5252 !important; }
+.dzn-wtag { margin-top: 6px !important; font-weight: 700 !important; color: #ffc233 !important; }
+.dzn-wsmall { margin: 10px auto 0; font: 500 12px/1.45 Montserrat, sans-serif; color: #8b8b99; }
+.dzn-welcome.dzn-out { opacity: 0; transition: opacity .35s; }
+html.dzn-m .dz-reg-alert-danger, html.dzn-m .dz-alert-danger { margin: 0 0 12px !important; border-radius: 14px !important; }
+
+
+/* Boutons de l'appli : on neutralise les styles de bouton du thème */
+html.dzn-m .dzn-back { flex: none; min-width: 44px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; color: #f4f4f6 !important; }
+html.dzn-m .dzn-back svg, html.dzn-m .dzn-next svg, html.dzn-m .dzn-toggle-svg svg { flex: none; width: 22px !important; height: 22px !important; }
+html.dzn-m .dzn-chip { min-height: 40px !important; padding: 0 14px !important; margin: 0 !important; border-radius: 999px !important; border: 1px solid rgba(255,255,255,.13) !important; background: #050508 !important; color: #d8d8e0 !important;
+	font: 600 13px Montserrat, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; line-height: 1 !important; }
+html.dzn-m .dzn-chip[aria-pressed="true"] { border-color: #ff2a2a !important; background: rgba(212,0,0,.28) !important; color: #fff !important; font-weight: 700 !important; box-shadow: 0 0 14px rgba(255,42,42,.35) !important; }
+html.dzn-m .dzn-nav [hidden] { display: none !important; }
+html.dzn-m .dzn-nav > * + * { margin-top: 10px !important; }
+html.dzn-m .dzn-nav > .dzn-login { margin-top: 12px !important; }
+/* Dernière étape plus compacte */
+html.dzn-m .dzn-step .dzrf-su small, html.dzn-m .dzn-step .dzcl-su small { font-size: 12.5px !important; line-height: 1.4 !important; }
+html.dzn-m .dzn-step .dzrf-msg { margin: 8px 0 0 !important; font-size: 11.5px !important; line-height: 1.4 !important; }
+html.dzn-m .dzn-step .dzrf-su .dz-field { margin: 10px 0 0 !important; }
+html.dzn-m .dzn-step .dzrf-su input { height: 46px !important; min-height: 46px; }
+html.dzn-m .dzn-step .dz-checkbox-container { padding-top: 10px !important; font-size: 12.5px !important; line-height: 1.4 !important; }
+html.dzn-m .dzn-step .dzcl-su-head { padding: 0 !important; margin: 0 !important; }
+html.dzn-m .dzn-step .dzcl-su { padding: 14px !important; }
+/* Cases à cocher aux couleurs de l'appli */
+html.dzn-m .dz-checkbox-container input[type="checkbox"] { -webkit-appearance: none !important; appearance: none !important; width: 22px !important; height: 22px !important; border-radius: 7px !important;
+	border: 1.5px solid rgba(255,255,255,.28) !important; background: #050508 center / 14px no-repeat !important; cursor: pointer; }
+html.dzn-m .dz-checkbox-container input[type="checkbox"]:checked { border-color: #ff2a2a !important; background-color: #d40000 !important; box-shadow: 0 0 10px rgba(255,42,42,.45) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") !important; }
+html.dzn-m .dz-checkbox-container input[type="checkbox"]:focus-visible { outline: 2px solid #ffc233; outline-offset: 2px; }
+html.dzn-m .dz-toggle-password { cursor: pointer; }
+.dzn-wgain { text-transform: uppercase; }
+html.dzn-m #dz-cyber-form .dz-action-area { align-items: center !important; }
+html.dzn-m #dz-cyber-form .dz-remember-me { display: flex !important; align-items: center !important; margin: 0 !important; }
+html.dzn-m #dz-cyber-form .dz-remember-me input { flex: none; }
+.dzn-gold span { text-transform: uppercase; }
+.dzn-wtag { font-size: 13px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+	.dzn-ceil, .dzn-floor, .dzn-halo, .dzn-bst, .dzn-logo, .dzn-h1, .dzn-card, html.dzn-m .dz-secure-cockpit, .dzn-gold, .dzn-wb::before, .dzn-wb img, .dzn-p, html.dzn-m .dzn-step-anim { animation: none !important; }
+}

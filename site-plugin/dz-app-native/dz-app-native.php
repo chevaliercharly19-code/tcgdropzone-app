@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       DropZone App native (Google Play / App Store)
- * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
- * Version:           1.2.0
+ * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone, et nouvelle Connexion / Inscription en 4 étapes dans l'appli seulement. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
+ * Version:           1.3.0
  * Author:            CNE Distrib
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DZNA_VERSION', '1.2.0' );
+define( 'DZNA_VERSION', '1.3.0' );
 define( 'DZNA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DZNA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -36,6 +36,19 @@ final class DZNA {
 		add_action( 'template_redirect', array( __CLASS__, 'cockpit' ), -3 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'init', array( __CLASS__, 'after_update' ), 20 );
+		add_action( 'wp_head', array( __CLASS__, 'auth_head' ), 1 );
+	}
+
+	/**
+	 * Connexion / Inscription : dans l'appli seulement, la classe html.dzn-m est posée avant l'affichage
+	 * (décision prise dans le téléphone, donc compatible avec le cache des pages).
+	 */
+	public static function auth_head() {
+		if ( ! self::is_auth_page() ) {
+			return;
+		}
+		$font = esc_url( DZNA_URL . 'assets/fonts/anton-latin-400.woff2' );
+		echo "<script>(function(d,h){if(/" . self::UA . "/.test(navigator.userAgent)){h.classList.add('dzn-m');var l=d.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='" . $font . "';d.head.appendChild(l);setTimeout(function(){h.classList.add('dzn-ready');},2500);}})(document,document.documentElement);</script>\n"; // phpcs:ignore
 	}
 
 	/** Pages Connexion et Inscription (mise en page téléphone). */
@@ -75,6 +88,9 @@ final class DZNA {
 		if ( self::is_auth_page() ) {
 			wp_enqueue_style( 'dz-auth', DZNA_URL . 'assets/dz-auth.css', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth.css' ) ); // phpcs:ignore
 			wp_enqueue_script( 'dz-auth', DZNA_URL . 'assets/dz-auth.js', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth.js' ), true ); // phpcs:ignore
+			// Version appli (maquette du 08/12/2026) : chargée partout, active seulement dans l'appli (classe html.dzn-m).
+			wp_enqueue_style( 'dz-auth-m', DZNA_URL . 'assets/dz-auth-m.css', array( 'dz-auth' ), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth-m.css' ) ); // phpcs:ignore
+			wp_enqueue_script( 'dz-auth-m', DZNA_URL . 'assets/dz-auth-m.js', array( 'dz-auth' ), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-auth-m.js' ), true ); // phpcs:ignore
 		}
 		$logged = is_user_logged_in();
 		wp_localize_script(
