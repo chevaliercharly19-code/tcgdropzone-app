@@ -1,0 +1,125 @@
+/* DropZone — « Mon compte » sur téléphone (appli et navigateur), version fluide (08/12/2026).
+   Mêmes effets qu'avant, mais calculés par la puce graphique : les animations qui obligeaient le téléphone à redessiner
+   la page à chaque image (dégradés qui glissent, liseré conique, position top/left, flou sous les barres) sont remplacées
+   par de simples déplacements de calques. Tout est limité à html.dzm (mise en page téléphone de Mon compte). */
+
+/* 1. Barres du haut et du bas : déjà presque opaques ; leur flou d'arrière-plan était recalculé à chaque image du décor animé */
+html.dzm:not(.dzm-desk) :is(.dzm-top, .dzm-tabs) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* 2. Rond de chargement : il tournait encore, invisible, une fois la page prête */
+html.dzm.dzm-ready::before { animation: none !important; }
+
+/* 3. Liseré de lumière autour de la carte d'XP : même dégradé conique, mais c'est le calque qui tourne */
+html.dzm.dzs .dzm-xp::after { animation: none !important; background: none !important; filter: none !important; }
+.dzf-ring { display: none; }
+html.dzm.dzs .dzm-xp > .dzf-ring {
+	display: block; position: absolute; inset: 0; z-index: 1; box-sizing: border-box; padding: 2px; border-radius: inherit; overflow: hidden; pointer-events: none;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html.dzm.dzs .dzf-ring > b {
+	position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%;
+	background: conic-gradient(transparent 0 74%, var(--s-a) 90%, #fff 98%, transparent 100%);
+	will-change: transform; animation: dzfSpin 9s linear infinite;
+}
+@keyframes dzfSpin { to { transform: rotate(360deg); } }
+
+/* 4. Reflet de la jauge d'XP (thèmes refondus) : la bande lumineuse glisse au lieu de redessiner la jauge */
+html.dzm.dzs .tcg-xp-bar__fill { animation: none !important; background: var(--s-xp) !important; }
+.dzf-xpshine { display: none; }
+html.dzm.dzs .tcg-xp-bar__track > .dzf-xpshine {
+	display: block; position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; width: var(--tcg-progress, 0%); border-radius: 999px; overflow: hidden; pointer-events: none;
+}
+html.dzm.dzs .tcg-xp-bar.is-max .tcg-xp-bar__track > .dzf-xpshine { width: 100%; }
+html.dzm.dzs .dzf-xpshine::before {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%;
+	background: linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, .5) 50%, transparent 78%);
+	transform: translateX(-49.09%); will-change: transform; animation: dzfXp 3.4s linear infinite;
+}
+@keyframes dzfXp { from { transform: translateX(-49.09%); } to { transform: translateX(139.09%); } }
+
+/* 5. Reflet holographique de l'avatar (rangs Holographique et Secrète Rare) */
+html.dzm .tcg-avatar:is(.tcg-tier-holo, .tcg-tier-prismatic) .tcg-avatar__sheen { animation: none !important; background: none !important; overflow: hidden; }
+html.dzm .tcg-avatar:is(.tcg-tier-holo, .tcg-tier-prismatic) .tcg-avatar__sheen::before {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 260%;
+	background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 46%, rgba(120, 220, 255, .26) 53%, transparent 70%);
+	transform: translateX(-110.77%); will-change: transform; animation: dzfHolo 4.2s ease-in-out infinite;
+}
+html.dzm .tcg-avatar.tcg-tier-prismatic .tcg-avatar__sheen::before { animation-duration: 3s; }
+@keyframes dzfHolo { 0% { transform: translateX(-110.77%); } 60%, 100% { transform: translateX(49.23%); } }
+
+/* 6. Nom du rang en dégradé mouvant : gardé tel quel, mais sur son propre calque (il ne fait plus redessiner ses voisins) */
+html.dzm .tcg-rank:is(.tcg-tier-holo, .tcg-tier-prismatic) .tcg-rank__name { will-change: transform; }
+
+/* 7. Gros bouton « Ouvrir » : il avait deux reflets ; on garde celui qui glisse (le sien), on retire celui qui redessinait le bouton */
+html.dzm.dzs :is(.dzm-open, #dz-open-booster-btn) { animation: none !important; }
+html.dzm.dzs :is(.dzm-btn-main, .dz-btn-primary) { will-change: transform; }
+
+/* 8. Bouton laqué (Ticket d'Or) : le reflet glisse au lieu de changer de position « left » */
+html.dzm .dzm-btn-lacquer::after { animation-name: dzfLacq !important; }
+@keyframes dzfLacq { 0%, 50% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(500%) skewX(-18deg); } }
+
+/* 9. Thème Rouge : la ligne de parasite saute par translation (plus de « top » ni de fondu de couleurs) */
+html.dzm .dzs-fg-red .glitch { top: 0 !important; mix-blend-mode: normal !important; animation-name: dzfGlitch !important; }
+@keyframes dzfGlitch {
+	0%, 91%, 100% { opacity: 0; transform: translateY(40vh); }
+	92% { opacity: 1; transform: translateY(31vh); }
+	93% { opacity: 0; transform: translateY(31vh); }
+	94.5% { opacity: .8; transform: translateY(64vh); }
+	95.5% { opacity: 0; transform: translateY(64vh); }
+}
+
+/* 10. Thème Vert Radar : insectes, Cyber Dino et sol animés par déplacement de l'image (plus de « background-position ») */
+html.dzm :is(.dzs-bg-radar .bug u, .dzs-fg-radar .bigbug u, .dzs-hero-radar .hb, .dzs-track-radar .dn u) { background: none !important; overflow: hidden; }
+html.dzm .dzs-bg-radar .bug u { animation: dzsRaWob var(--wb, 5.5s) ease-in-out var(--wd, 0s) infinite !important; }
+html.dzm .dzs-hero-radar .hb { animation: dzsBob 3.4s ease-in-out infinite !important; }
+html.dzm :is(.dzs-fg-radar .bigbug u, .dzs-track-radar .dn u) { animation: none !important; }
+html.dzm :is(.dzs-bg-radar .bug u, .dzs-fg-radar .bigbug u, .dzs-hero-radar .hb)::before {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
+	background: url("/wp-content/uploads/2026/10/dzs-bug.webp") 0 50% / 100% 100% no-repeat;
+	will-change: transform; animation: dzfFlap .26s steps(1) infinite;
+}
+html.dzm .dzs-hero-radar .hb::before { animation-duration: .24s; }
+html.dzm .dzs-fg-radar .bigbug u::before { animation-duration: .2s; }
+html.dzm .dzs-track-radar .dn u::before {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 200%; image-rendering: pixelated;
+	background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAAAvCAYAAABnsg1NAAABfklEQVR42u2bPRKCMBCFN5k9jL3nsPM4FhQex85z2HsbrJjRjAyQbPYH3pYi+Ll5eWyWQIRARI7U+wde43tsOf+cTkkzIdK83Bt4oEcoxUnz5p5KaFWD5HWseLtNv8t4/4F9plv69/namM6PxpsJ0TWy5s1DY6p742UKevOIwguL2ItFIMEIJDhisDVA7/rWmhcK3ruC52pN7SZPL17zBO+9Pk7lyLQqZ7rOEkir90bhZWklaSkyCm+WXLdH6TVo8jJ8VDnBa73te/RrgEv11Hqpd16uHd1WFWh7qBVv3toPlfKuZ7olyVWcV17eOmJe/dYrL2/1Hmlg6V6EN15GhUBoVxL6wYjFBEvf1UmhLxuBl9Fg78uboyojCi88mIy3r9buzbKyBm+8ULCXDdhed0V654WCvb1CMKeMcuSn7w10JcsnxXP7ftced18HR+tluFNwlJq5nFHlbJqOh1MwHbzbxljyYiVHh2xXRnvnwup/VVvEXquDo1c9CMRvfABfiSl799ohYQAAAABJRU5ErkJggg==") 0 0 / 100% 100% no-repeat;
+	will-change: transform; animation: dzfFlap .22s steps(1) infinite;
+}
+@keyframes dzfFlap { 0% { transform: translateX(0); } 50% { transform: translateX(-50%); } }
+html.dzm .dzs-track-radar .gr { background: none !important; overflow: hidden; animation: none !important; }
+html.dzm .dzs-track-radar .gr::before {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: -24px;
+	background: repeating-linear-gradient(90deg, rgba(77, 255, 132, .95) 0 7px, transparent 7px 10px, rgba(77, 255, 132, .95) 10px 12px, transparent 12px 24px) 0 0 / 24px 3px repeat-x;
+	will-change: transform; animation: dzfGround .32s linear infinite;
+}
+@keyframes dzfGround { to { transform: translateX(-24px); } }
+
+/* 11. Thèmes Lava Lamp et Violet : les grosses bulles floues se superposent normalement (le mode « screen » obligeait
+   à mélanger tout l'écran à chaque image) */
+html.dzm :is(.theme-lava-lamp, .theme-violet) .dzm-fx i { mix-blend-mode: normal !important; }
+
+/* 12. Thème Gold Elite : le reflet doré traverse l'écran en glissant (il redessinait toute la page à chaque image) */
+html.dzm #dz-dashboard-wrapper.theme-gold-elite::after {
+	position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important; width: 260vw !important;
+	background-size: 100% 100% !important; transform: translateX(-80%); will-change: transform; animation: dzfGoldSweep 9s ease-in-out infinite !important;
+}
+@keyframes dzfGoldSweep { 0%, 25% { transform: translateX(-80%); } 75%, 100% { transform: translateX(18.46%); } }
+
+/* 13. Ouverture de booster : même halo qui tourne autour des cartes rares, mais c'est le calque qui tourne
+   (il était redessiné puis reflouté à chaque image) ; pastilles du haut sans flou d'arrière-plan */
+html.dzm .dzbo-aura { background: none !important; animation: none !important; overflow: hidden; }
+html.dzm .dzbo-aura::before {
+	content: ""; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; margin: -100% 0 0 -100%;
+	background: conic-gradient(transparent 0 20%, var(--tier) 30%, #fff 34%, var(--tier) 38%, transparent 50% 70%, var(--tier) 80%, #fff 84%, var(--tier) 88%, transparent);
+	will-change: transform; animation: dzfSpin 2.2s linear infinite;
+}
+html.dzm .dzbo-chip { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(16, 16, 20, .9) !important; }
+
+/* Mode calme et « réduire les animations » : tout reste immobile, comme avant */
+html.dzm-calm .dzf-ring > b, html.dzm-calm .dzf-xpshine::before, html.dzm-calm .tcg-avatar__sheen::before,
+html.dzm-calm .dzs-bg-radar .bug u::before, html.dzm-calm .dzs-fg-radar .bigbug u::before, html.dzm-calm .dzs-hero-radar .hb::before,
+html.dzm-calm .dzs-track-radar .dn u::before, html.dzm-calm .dzs-track-radar .gr::before, html.dzm-calm .dzbo-aura::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+	.dzf-ring > b, .dzf-xpshine::before, .tcg-avatar__sheen::before, .dzs-bg-radar .bug u::before, .dzs-fg-radar .bigbug u::before,
+	.dzs-hero-radar .hb::before, .dzs-track-radar .dn u::before, .dzs-track-radar .gr::before, .dzbo-aura::before { animation: none !important; }
+}

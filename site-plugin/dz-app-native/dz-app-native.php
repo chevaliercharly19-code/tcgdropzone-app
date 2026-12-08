@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DropZone App native (Google Play / App Store)
  * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone, et nouvelle Connexion / Inscription en 4 étapes dans l'appli seulement. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
- * Version:           1.3.3
+ * Version:           1.4.0
  * Author:            CNE Distrib
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DZNA_VERSION', '1.3.3' );
+define( 'DZNA_VERSION', '1.4.0' );
 define( 'DZNA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DZNA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -33,6 +33,7 @@ final class DZNA {
 		DZNA_Rest::init();
 		DZNA_Notify::init();
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 40 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'fluid_assets' ), 1000 );
 		add_action( 'template_redirect', array( __CLASS__, 'cockpit' ), -3 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'init', array( __CLASS__, 'after_update' ), 20 );
@@ -81,6 +82,19 @@ final class DZNA {
 	 * du pont natif de l'appli), sauf ajouter « Supprimer mon compte » au Profil de l'espace client.
 	 * Il ne dépend pas du user-agent côté serveur : une page servie depuis le cache marche aussi.
 	 */
+	/**
+	 * Mon compte sur téléphone (appli et navigateur) : mêmes effets, calculés par la puce graphique.
+	 * Chargé en dernier pour passer après les thèmes (dz-skins) et la barre d'XP (gamification).
+	 */
+	public static function fluid_assets() {
+		$slug = class_exists( 'DZ_App' ) && method_exists( 'DZ_App', 'account_slug' ) ? DZ_App::account_slug() : 'mon-compte';
+		if ( ! is_page( $slug ) ) {
+			return;
+		}
+		wp_enqueue_style( 'dz-fluid', DZNA_URL . 'assets/dz-fluid.css', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-fluid.css' ) ); // phpcs:ignore
+		wp_enqueue_script( 'dz-fluid', DZNA_URL . 'assets/dz-fluid.js', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-fluid.js' ), true ); // phpcs:ignore
+	}
+
 	public static function assets() {
 		$v = DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-native.js' ); // phpcs:ignore
 		wp_enqueue_style( 'dz-native', DZNA_URL . 'assets/dz-native.css', array(), DZNA_VERSION . '-' . (int) @filemtime( DZNA_DIR . 'assets/dz-native.css' ) ); // phpcs:ignore

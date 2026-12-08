@@ -1,0 +1,3 @@
+Copie de wp-content/plugins/dz-app/assets/dz-app-mobile.js (1.5.2) modifiée le 08/12/2026 :
+la pause des animations pendant le défilement (classe dzm-scrolling) est retirée.
+L'original est sauvegardé hors du dépôt.

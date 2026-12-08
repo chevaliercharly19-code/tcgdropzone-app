@@ -373,15 +373,34 @@
 	}
 
 	/* --- Observateur commun : liens de suppression et pass affiché --- */
-	var mo = new MutationObserver(function () {
+	// Une seule vérification par image, et seulement quand des éléments sont ajoutés ou retirés
+	// (l'horloge de Mon compte change de texte chaque seconde : on l'ignore)
+	var moQueued = false;
+	function onDom() {
+		moQueued = false;
 		addDeleteLinks();
 		try { if (document.querySelector('.dzm-bornes')) { mountMap(); } } catch (e) {}
 		if (NATIVE) { checkPassSafe(); }
+	}
+	var mo = new MutationObserver(function (ms) {
+		if (moQueued) { return; }
+		for (var i = 0; i < ms.length; i++) {
+			if (ms[i].type === 'attributes') {
+				if (ms[i].target.classList && ms[i].target.classList.contains('cne-nayax-qr-modal')) { moQueued = true; requestAnimationFrame(onDom); return; }
+				continue;
+			}
+			var l = [ms[i].addedNodes, ms[i].removedNodes];
+			for (var k = 0; k < 2; k++) {
+				for (var j = 0; j < l[k].length; j++) {
+					if (l[k][j].nodeType === 1) { moQueued = true; requestAnimationFrame(onDom); return; }
+				}
+			}
+		}
 	});
 	function checkPassSafe() { try { checkPass(); } catch (e) {} }
 	function start() {
 		addDeleteLinks();
-		mo.observe(document.body, { childList: true, subtree: true });
+		mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 	}
 	if (document.body) { start(); } else { document.addEventListener('DOMContentLoaded', start); }
 })();
