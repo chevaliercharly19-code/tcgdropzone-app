@@ -1273,7 +1273,7 @@
 		// --- 3. Portefeuille + bouton d'ouverture (animation v2 d'origine) ---
 		if (!guest) {
 			app.appendChild(el('section', 'dzm-wallet2', '' +
-				'<button type="button" class="dzm-tile dzm-tile-dc" data-open="shop"><small>DROP COINS</small><b data-dzm-coins2>0</b><span>dans ton portefeuille</span></button>' +
+				'<button type="button" class="dzm-tile dzm-tile-dc" data-open="shop"><small>DROP COINS</small><b data-dzm-coins2>0</b><span data-dzm-wmsg>dans ton portefeuille</span><i class="dzm-tile-bar" data-dzm-wbarw hidden><i data-dzm-wbar></i></i></button>' +
 				'<button type="button" class="dzm-tile" data-booster><small>BOOSTERS</small><b data-dzm-boosters>0</b><span>à ouvrir</span></button>'));
 			var openBtn = el('button', 'dzm-open', '<img src="' + esc(IMG + 'booster-tilt.png') + '" alt="" width="44" height="48"><span>OUVRIR MES BOOSTERS</span>');
 			openBtn.type = 'button'; openBtn.setAttribute('data-booster', '');
@@ -1624,6 +1624,25 @@
 			$$('[data-dzd-badge]').forEach(function (n) { n.textContent = bv; n.hidden = bv <= 0; });
 			$$('[data-dzd-blabel]').forEach(function (n) { n.textContent = bv > 1 ? 'boosters t\'attendent' : bv === 1 ? 'booster t\'attend' : 'Aucun booster à ouvrir pour l\'instant'; });
 			$$('[data-dzd-open]').forEach(function (n) { n.disabled = bv <= 0; });
+			walletHint(c);
+		}
+		// 10/12/2026 — tuile Drop Coins (téléphone) : ce qu'il manque pour le prochain booster en borne, comme sur ordinateur
+		function walletHint(c) {
+			var msg = $('[data-dzm-wmsg]'), wrap = $('[data-dzm-wbarw]'), bar = $('[data-dzm-wbar]');
+			if (!msg) { return; }
+			loadSeries().then(function (l) {
+				var priced = (l || []).filter(function (x) { return x.dc > 0; }).sort(function (a, b) { return a.dc - b.dc; });
+				if (!priced.length) { msg.textContent = 'dans ton portefeuille'; msg.className = ''; wrap.hidden = true; return; }
+				var low = priced[0], n = Math.floor(c / low.dc);
+				wrap.hidden = false;
+				if (n >= 1) {
+					msg.textContent = n > 1 ? 'De quoi prendre ' + n + ' boosters en borne' : 'De quoi prendre un booster en borne';
+					msg.className = 'is-ok'; wrap.classList.add('is-ok'); bar.style.width = '100%';
+				} else {
+					msg.textContent = 'Encore ' + num(low.dc - c) + ' DC pour ton prochain booster';
+					msg.className = ''; wrap.classList.remove('is-ok'); bar.style.width = Math.max(4, Math.round(c / low.dc * 100)) + '%';
+				}
+			}).catch(function () {});
 		}
 		var mo = new MutationObserver(function () { syncCounts(false); });
 		if (coinSrc) { mo.observe(coinSrc, { childList: true, characterData: true, subtree: true }); }
