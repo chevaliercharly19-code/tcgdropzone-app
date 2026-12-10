@@ -1679,6 +1679,14 @@
 		if (MQ.addEventListener) { MQ.addEventListener('change', placeChrome); } else { MQ.addListener(placeChrome); }
 		syncCounts(false);
 		if (location.hash === '#pass' && !guest) { setTimeout(openPass, 400); }
+		// 10/12/2026 — liens directs vers un écran du hub (pages Concept, FAQ et Contact de l'appli) :
+		// /mon-compte/#boosters, #shop, #actus, #bornes, #profile, #ticket, #settings, #themes
+		var hp = location.hash.slice(1);
+		if (/^(boosters|shop|actus|bornes|profile|ticket|settings|themes)$/.test(hp)) {
+			history.replaceState(null, '', location.pathname + location.search);
+			if (hp === 'boosters') { if (!guest) { setTimeout(openBoosters, 500); } }
+			else { setTimeout(function () { openPanel(hp, { root: true }); }, 300); }
+		}
 	}
 
 	document.addEventListener('focusin', function (e) {

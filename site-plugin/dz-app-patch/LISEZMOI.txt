@@ -2,3 +2,4 @@ Copies de wp-content/plugins/dz-app/assets/dz-app-mobile.js et .css (1.5.2) modi
 - 08/12/2026 : plus de pause des animations pendant le défilement (classe dzm-scrolling retirée).
 - 10/12/2026 : tuile Drop Coins sur téléphone : ce qu'il manque pour le prochain booster (texte + jauge).
 Les originaux sont sauvegardés hors du dépôt.
+- 10/12/2026 (2) : liens directs vers un écran du hub (/mon-compte/#shop, #actus, #bornes, #boosters…).

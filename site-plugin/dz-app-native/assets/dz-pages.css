@@ -1,0 +1,122 @@
+/* DropZone App native — pages « Le concept », « FAQ & aide » et « Contact & pro » dans l'appli des stores (10/12/2026).
+   Tout est sous html.dzn-p, posé dans le <head> seulement quand la page est ouverte dans l'appli :
+   le site vu dans un navigateur garde sa mise en page. Les textes des pages ne changent pas, seule la présentation suit l'appli. */
+
+html.dzn-p, html.dzn-p body { background: #07070a !important; background-image: none !important; overflow-x: hidden; }
+@supports (overflow: clip) { html.dzn-p, html.dzn-p body { overflow-x: clip; } }
+html.dzn-p body { padding-top: calc(64px + env(safe-area-inset-top)) !important; padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+html.dzn-p body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+	background: radial-gradient(120% 50% at 50% -8%, rgba(190, 0, 0, .24), transparent 62%), radial-gradient(90% 40% at 50% 112%, rgba(190, 0, 0, .14), transparent 70%); }
+html.dzn-p:not(.dzn-ready) .elementor { opacity: 0; }
+
+/* Ce qui disparaît : en-tête et menu du site, gros pied de page (les mentions restent en bas de page et dans Profil) */
+html.dzn-p .dzn-off, html.dzn-p #cyber-footer, html.dzn-p .dz-cc-link { display: none !important; }
+html.dzn-p .dzn-chain { padding: 0 !important; margin: 0 !important; min-height: 0 !important; max-width: none !important; width: 100% !important;
+	background: none !important; border: 0 !important; box-shadow: none !important; position: relative; z-index: 1; }
+html.dzn-p .dzn-content { padding: 18px 16px 6px !important; box-sizing: border-box; font-family: Montserrat, system-ui, -apple-system, sans-serif; }
+
+/* ---------- Barre du haut (comme dans le hub) ---------- */
+.dzn-pbar { position: fixed; top: 0; left: 0; right: 0; z-index: 99995; height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0 14px; box-sizing: border-box;
+	display: flex; align-items: center; gap: 10px; background: #07070a; border-bottom: 1px solid rgba(255, 255, 255, .06); font-family: Montserrat, system-ui, -apple-system, sans-serif; }
+.dzn-pbar button { all: unset; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -8px; border-radius: 14px; color: #fff; cursor: pointer; }
+.dzn-pbar button:active { background: rgba(255, 255, 255, .08); }
+.dzn-pbar svg { width: 22px; height: 22px; }
+.dzn-pbar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+.dzn-pbar-txt span { font: 700 10px/1.2 Montserrat, sans-serif; letter-spacing: .18em; color: #ff4d4d; }
+.dzn-pbar-txt b { font: 700 19px/1.15 Montserrat, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Barre d'onglets (mêmes onglets que le hub, ils y ramènent) ---------- */
+.dzn-ptabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99990; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+	padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: #0a0a0e; border-top: 1px solid rgba(255, 255, 255, .07); font-family: Montserrat, system-ui, -apple-system, sans-serif; }
+.dzn-ptabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border-radius: 12px; color: #7d7d8a !important; text-decoration: none !important; -webkit-tap-highlight-color: transparent; }
+.dzn-ptabs a:active { transform: scale(.94); }
+.dzn-ptabs svg { width: 22px; height: 22px; }
+.dzn-ptabs img { width: 17px; height: 24px; object-fit: contain; opacity: .6; }
+.dzn-ptabs span { font-size: 11px; font-weight: 700; }
+.dzn-ptabs .dzn-ptab-qr { justify-self: center; width: 62px; height: 62px; min-height: 0; margin-bottom: 4px; border-radius: 20px; color: #fff !important;
+	background: #be0000; box-shadow: 0 8px 24px -6px rgba(209, 15, 20, .9), 0 0 0 4px #07070a; }
+.dzn-ptabs .dzn-ptab-qr svg { width: 28px; height: 28px; }
+html.dzn-typing .dzn-ptabs { transform: translateY(110%); opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
+
+/* ---------- Bas de page : mentions (remplace le gros pied de page) ---------- */
+.dzn-plegal { position: relative; z-index: 1; margin: 18px 16px 0; padding: 14px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); text-align: center;
+	font: 500 11.5px/1.7 Montserrat, sans-serif; color: #8a8a96; }
+.dzn-plegal a { color: #b9b9c6 !important; text-decoration: underline; }
+
+/* ---------- Éléments communs ---------- */
+html.dzn-p .dzn-content p, html.dzn-p .dzn-content li { text-align: left !important; }
+html.dzn-p .dzn-card { padding: 18px !important; border-radius: 20px !important; background: #101016 !important; border: 1px solid rgba(255, 255, 255, .07) !important;
+	box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.dzn-p .dzn-btn { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100% !important; min-height: 52px; padding: 0 18px !important; box-sizing: border-box;
+	border: 0 !important; border-radius: 16px !important; background: #be0000 !important; color: #fff !important; box-shadow: 0 10px 26px -12px rgba(190, 0, 0, .8) !important;
+	font: 800 15px/1.2 Montserrat, sans-serif !important; letter-spacing: .02em !important; text-transform: none !important; text-decoration: none !important; cursor: pointer; }
+html.dzn-p .dzn-btn::before, html.dzn-p .dzn-btn::after { display: none !important; }
+html.dzn-p .dzn-content input[type="text"], html.dzn-p .dzn-content input[type="email"], html.dzn-p .dzn-content input[type="tel"], html.dzn-p .dzn-content input[type="number"],
+html.dzn-p .dzn-content select, html.dzn-p .dzn-content textarea {
+	width: 100% !important; box-sizing: border-box !important; min-height: 50px; padding: 0 14px !important; border-radius: 13px !important; border: 1px solid rgba(255, 255, 255, .11) !important;
+	background: #050508 !important; color: #f4f4f6 !important; font: 500 16px Montserrat, sans-serif !important; letter-spacing: 0 !important; box-shadow: none !important; outline: none; }
+html.dzn-p .dzn-content textarea { padding: 12px 14px !important; min-height: 120px; line-height: 1.45 !important; }
+html.dzn-p .dzn-content select { -webkit-appearance: none; appearance: none; padding-right: 38px !important; color-scheme: dark;
+	background: #050508 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a6b4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 16px no-repeat !important; }
+html.dzn-p .dzn-content input:focus, html.dzn-p .dzn-content select:focus, html.dzn-p .dzn-content textarea:focus { border-color: #ff2a2a !important; box-shadow: 0 0 0 3px rgba(255, 42, 42, .22) !important; }
+html.dzn-p .dzn-content ::placeholder { color: #6f6f7e !important; opacity: 1; }
+
+/* =================== Le concept =================== */
+html.dzn-p #premium-concept-wrapper { position: relative !important; left: auto !important; right: auto !important; width: auto !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: none !important; overflow: visible !important; }
+html.dzn-p #premium-concept-wrapper .ambient-glow { display: none !important; }
+html.dzn-p .concept-container { padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; }
+html.dzn-p .premium-header { padding: 0 2px !important; margin: 0 0 16px !important; text-align: left !important; }
+html.dzn-p .premium-header .main-title { margin: 0 0 10px !important; font: 800 26px/1.12 Montserrat, sans-serif !important; letter-spacing: 0 !important; color: #fff !important; text-align: left !important; text-transform: uppercase; }
+html.dzn-p .premium-header .header-desc { margin: 0 0 10px !important; font-size: 14px !important; line-height: 1.6 !important; color: #b9b9c6 !important; max-width: none !important; }
+html.dzn-p .concept-flex { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; }
+html.dzn-p .text-side, html.dzn-p .visual-side { width: 100% !important; max-width: none !important; flex: none !important; }
+html.dzn-p .text-side h3 { margin: 0 0 10px !important; padding: 0 !important; font: 800 15px/1.35 Montserrat, sans-serif !important; letter-spacing: .02em !important; color: #fff !important; }
+html.dzn-p .text-side h3.mt-40 { margin-top: 22px !important; }
+html.dzn-p .text-side h3 img.emoji { width: 18px !important; height: 18px !important; vertical-align: -3px; }
+html.dzn-p .text-side p { margin: 0 0 12px !important; font-size: 14px !important; line-height: 1.65 !important; color: #c9c9d4 !important; }
+html.dzn-p .concept-list { margin: 0 !important; padding: 0 !important; }
+html.dzn-p .concept-list li { margin: 0 0 10px !important; font-size: 14px !important; line-height: 1.6 !important; color: #c9c9d4 !important; }
+html.dzn-p .visual-side { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+html.dzn-p .booster-showcase { width: 100% !important; max-width: none !important; margin: 0 !important; border-radius: 20px !important; }
+html.dzn-p .newsletter-block { margin: 0 !important; }
+html.dzn-p .newsletter-block h3 { margin: 0 0 8px !important; font: 800 15px/1.35 Montserrat, sans-serif !important; color: #fff !important; }
+html.dzn-p .newsletter-block p { font-size: 13.5px !important; line-height: 1.6 !important; color: #b9b9c6 !important; }
+html.dzn-p .ns-input-row { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+html.dzn-p .concept-cta-section { margin: 14px 0 0 !important; padding: 18px !important; text-align: left !important; }
+html.dzn-p .concept-cta-section .cta-title { margin: 0 0 12px !important; font: 800 15px/1.35 Montserrat, sans-serif !important; letter-spacing: .04em !important; color: #fff !important; text-align: left !important; text-transform: uppercase; }
+
+/* =================== FAQ & aide =================== */
+html.dzn-p .dz-faq-viewport { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: none !important; overflow: visible !important; }
+html.dzn-p .dz-faq-viewport::before, html.dzn-p .dz-faq-viewport::after { display: none !important; }
+html.dzn-p .dz-faq-container { padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.dzn-p .dz-faq-container::before, html.dzn-p .dz-faq-container::after, html.dzn-p .dz-cyber-target { display: none !important; }
+html.dzn-p .dz-faq-badge { display: inline-flex !important; margin: 0 0 10px !important; padding: 6px 12px !important; border-radius: 999px !important; font: 800 10.5px/1.2 Montserrat, sans-serif !important; letter-spacing: .14em !important; }
+html.dzn-p .dz-faq-title { margin: 0 0 6px !important; font: 800 26px/1.12 Montserrat, sans-serif !important; letter-spacing: 0 !important; color: #fff !important; text-align: left !important; }
+html.dzn-p .dz-section-separator { margin: 22px 2px 10px !important; padding: 0 !important; font: 800 11px/1.3 Montserrat, sans-serif !important; letter-spacing: .14em !important; color: #ff4d4d !important; }
+html.dzn-p .dz-section-separator::after { display: none !important; }
+html.dzn-p .dz-accordion-block { margin: 0 0 10px !important; border-radius: 18px !important; background: #101016 !important; border: 1px solid rgba(255, 255, 255, .07) !important; box-shadow: none !important; overflow: hidden; transform: none !important; }
+html.dzn-p .dz-accordion-block::before { display: none !important; }
+html.dzn-p .dz-header { min-height: 56px; padding: 15px 16px !important; box-sizing: border-box; background: none !important; font: 700 14px/1.4 Montserrat, sans-serif !important; color: #fff !important; }
+html.dzn-p .dz-header::after { display: none !important; }
+html.dzn-p .dz-trigger:checked ~ .dz-header { color: #ff6b6b !important; }
+html.dzn-p .dz-content-inner { padding: 0 16px 16px !important; }
+html.dzn-p .dz-content-inner, html.dzn-p .dz-content-inner p { font-size: 14px !important; line-height: 1.65 !important; color: #c9c9d4 !important; }
+html.dzn-p .dz-content-inner p strong { color: #fff !important; }
+
+/* =================== Contact & pro =================== */
+html.dzn-p .dz-starfield-with-grid { display: none !important; }
+html.dzn-p .dz-main-viewport { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: none !important; }
+html.dzn-p .dz-corporate-panel { align-items: flex-start !important; width: auto !important; max-width: none !important; padding: 0 2px !important; margin: 0 0 16px !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: left !important; }
+html.dzn-p .dz-status-bar { display: inline-flex !important; width: auto !important; margin: 0 0 12px !important; padding: 6px 12px !important; border-radius: 999px !important; }
+html.dzn-p .dz-status-bar span { font: 800 10.5px/1.2 Montserrat, sans-serif !important; letter-spacing: .12em !important; }
+html.dzn-p .dz-corporate-panel h1 { margin: 0 0 10px !important; font: 800 26px/1.12 Montserrat, sans-serif !important; letter-spacing: 0 !important; color: #fff !important; text-align: left !important; }
+html.dzn-p .dz-corporate-panel p { margin: 0 0 10px !important; font-size: 14px !important; line-height: 1.6 !important; color: #b9b9c6 !important; }
+html.dzn-p .dz-console-box { width: auto !important; max-width: none !important; margin: 0 !important; }
+html.dzn-p .dz-tab-system { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px !important; margin: 0 0 16px !important; padding: 4px !important; border-radius: 14px !important; background: #0a0a0e !important; border: 1px solid rgba(255, 255, 255, .07) !important; }
+html.dzn-p .dz-tab-btn { display: grid !important; place-items: center; min-height: 44px; margin: 0 !important; padding: 6px 8px !important; box-sizing: border-box; border: 0 !important; border-radius: 10px !important;
+	background: none !important; box-shadow: none !important; font: 800 11.5px/1.25 Montserrat, sans-serif !important; letter-spacing: .04em !important; text-align: center !important; color: #8a8a96 !important; cursor: pointer; }
+html.dzn-p .dz-tab-btn::before, html.dzn-p .dz-tab-btn::after { display: none !important; }
+html.dzn-p .dz-tab-btn.active { background: #be0000 !important; color: #fff !important; box-shadow: 0 6px 18px -8px rgba(190, 0, 0, .8) !important; }
+html.dzn-p .dz-console-box label { display: block; margin: 0 0 7px !important; font: 700 12px/1.3 Montserrat, sans-serif !important; letter-spacing: .06em !important; color: #d8d8e0 !important; }
+html.dzn-p .dz-input-row { display: flex !important; flex-direction: column !important; gap: 0 !important; }
+html.dzn-p .dz-console-box .dz-field { margin: 0 0 14px !important; width: 100% !important; }
