@@ -37,13 +37,6 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ta position sert uniquement à trier les bornes TCG DropZone de la plus proche à la plus éloignée. Elle n'est ni enregistrée ni partagée.</string>
 	<key>UIBackgroundModes</key>
