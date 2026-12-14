@@ -8,3 +8,4 @@ Les originaux sont sauvegardés hors du dépôt.
   hauteur calée sur la fin du contenu) ; un écran fermé entre-temps ne peut plus réapparaître.
 - 14/12/2026 (3) : écran « Règlements » (Profil) : règlements Ticket d'Or et Tombola, CGV, confidentialité, mentions légales
   ouverts dans le hub ; lien vers le règlement sur l'écran Ticket d'Or ; titres longs un cran plus petits.
+- 14/12/2026 (4) : mention « ni organisateur ni sponsor » : dans l'appli, seul le store du téléphone est nommé (Apple ou Google).

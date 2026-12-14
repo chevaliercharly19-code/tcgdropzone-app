@@ -787,7 +787,7 @@
 				'</form>' +
 				'<button type="button" class="dzm-btn dzm-btn-lacquer" data-validate hidden><span>Valider mon code</span></button>' +
 				'<ol class="dzm-gt-steps"><li><b>01</b><span>Regarde au dos de ton booster</span></li><li><b>02</b><span>Entre le code imprimé</span></li><li><b>03</b><span>Reçois ta carte chez toi</span></li></ol>' +
-				'<p class="dzm-gt-legal dzm-gt-rules-link"><a href="/reglement-ticket-dor/" data-open="rg_ticket">Règlement du Ticket d\'Or</a> · Opération organisée par CNE Distrib : Apple et Google n\'en sont ni organisateurs ni sponsors.</p>' +
+				'<p class="dzm-gt-legal dzm-gt-rules-link"><a href="/reglement-ticket-dor/" data-open="rg_ticket">Règlement du Ticket d\'Or</a> · Opération organisée par CNE Distrib : ' + notSponsor() + '.</p>' +
 				'<section class="dzm-gt-target"><span class="dzm-gt-crest" aria-hidden="true">' + ICO.ticket + '</span><div><small>CIBLE EN COURS</small><b>Prochain lot en préparation</b><p>Dès qu\'un nouveau Ticket d\'Or est glissé dans un booster, la carte à gagner s\'affiche ici.</p></div></section>' +
 				'<section class="dzm-gt-hof" hidden><h3>HALL OF FAME</h3><div class="dzm-gt-hof-list"></div></section>';
 			var bar = $('.dzm-gt-bar', p.body), code = $('.dzm-gt-code', p.body), input = $('#dzm-gt-input', p.body), go = $('[data-validate]', p.body), msg = $('.dzm-gt-msg', p.body);
@@ -883,6 +883,12 @@
 	/* 14/12/2026 — Le concept, FAQ & aide et Contact & pro s'ouvrent comme les autres écrans du hub :
 	   la page du site est affichée dans l'écran (version « intégrée » : sans en-tête, menu ni pied de page,
 	   habillée par dz-app-native/dz-pages.css). Ses textes, formulaires et accordéons restent ceux du site. */
+	// Mention « ni organisateur ni sponsor » : dans l'appli, on ne nomme que le store du téléphone (règle Apple 2.3.10)
+	function notSponsor() {
+		var ua = navigator.userAgent, who = 'Apple et Google';
+		if (/TCGDropZoneApp/.test(ua)) { who = /iPhone|iPad|iPod/.test(ua) ? 'Apple' : (/Android/.test(ua) ? 'Google' : who); }
+		return who.indexOf(' et ') > -1 ? who + ' n\'en sont ni organisateurs ni sponsors' : who + ' n\'en est ni organisateur ni sponsor';
+	}
 	var FRAMES = { concept: '/concept/', faq: '/faq/', contact: '/nous-contacter/',
 		rg_ticket: '/reglement-ticket-dor/', rg_tombola: '/reglement-tombola/', cgv: '/cgv/', mentions: '/mentions-legales/', confid: '/politique-de-confidentialite/' };
 	function framePanel(p, name) {
@@ -923,7 +929,7 @@
 	RENDER.legal = function (p) {
 		function row(name, label) { return '<a href="' + FRAMES[name] + '" data-open="' + name + '"><span>' + label + '</span>' + ICO.chev + '</a>'; }
 		p.body.innerHTML =
-			'<p class="dzm-muted dzm-legal-intro">Les règlements de nos opérations et nos conditions. Les jeux TCG DropZone sont organisés par CNE Distrib : Apple et Google n\'en sont ni organisateurs ni sponsors.</p>' +
+			'<p class="dzm-muted dzm-legal-intro">Les règlements de nos opérations et nos conditions. Les jeux TCG DropZone sont organisés par CNE Distrib : ' + notSponsor() + '.</p>' +
 			'<nav class="dzm-list">' + row('rg_ticket', "Règlement du Ticket d'Or") + row('rg_tombola', 'Règlement de la Tombola') + '</nav>' +
 			'<nav class="dzm-list">' + row('cgv', 'Conditions générales de vente') + row('confid', 'Politique de confidentialité') + row('mentions', 'Mentions légales') + '</nav>';
 	};
