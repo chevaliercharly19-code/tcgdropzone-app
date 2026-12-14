@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DropZone App native (Google Play / App Store)
  * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone, et nouvelle Connexion / Inscription en 4 étapes dans l'appli seulement. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
- * Version:           1.5.0
+ * Version:           1.5.4
  * Author:            CNE Distrib
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DZNA_VERSION', '1.5.0' );
+define( 'DZNA_VERSION', '1.5.4' );
 define( 'DZNA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DZNA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,7 +47,8 @@ final class DZNA {
 	public static function auth_head() {
 		if ( self::is_info_page() ) {
 			// Pages Concept, FAQ et Contact : version appli seulement dans l'appli (décision prise dans le téléphone, compatible avec le cache)
-			echo "<script>(function(h){if(/" . self::UA . "/.test(navigator.userAgent)){h.classList.add('dzn-p');setTimeout(function(){h.classList.add('dzn-ready');},2500);}})(document.documentElement);</script>\n"; // phpcs:ignore
+			// … ou quand elle est affichée dans un écran du hub (cadre intégré : sans barres, hauteur suivie par le hub)
+			echo "<script>(function(h){var f=false;try{f=window.self!==window.top;}catch(e){f=true;}if(f||/" . self::UA . "/.test(navigator.userAgent)){h.classList.add('dzn-p');if(f){h.classList.add('dzn-embed');}setTimeout(function(){h.classList.add('dzn-ready');},2500);}})(document.documentElement);</script>\n"; // phpcs:ignore
 			return;
 		}
 		if ( ! self::is_auth_page() ) {

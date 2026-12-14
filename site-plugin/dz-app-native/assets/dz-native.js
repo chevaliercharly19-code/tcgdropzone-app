@@ -4,6 +4,8 @@
  *    sur le téléphone, luminosité maximale sur le pass, vibrations natives, liens GPS. */
 (function () {
 	'use strict';
+	// Page affichée dans un écran du hub (Le concept, FAQ, Contact) : le hub gère déjà tout
+	try { if (window.self !== window.top) { return; } } catch (e) { return; }
 	var C = window.DZNative || {};
 	var cap = window.Capacitor || null;
 	var NATIVE = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() && typeof cap.nativePromise === 'function');

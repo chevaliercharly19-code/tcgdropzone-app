@@ -66,8 +66,16 @@
 	}
 
 	function legal(after) {
-		var p = el('p', 'dzn-plegal', '<a href="/mentions-legales/">Mentions légales</a> · <a href="/politique-de-confidentialite/">Confidentialité</a> · <a href="/CGV/">CGV</a> · <a href="#dz-cookies" data-dz-cookies>Cookies</a>');
+		var p = el('p', 'dzn-plegal', '<a href="/mentions-legales/">Mentions légales</a> · <a href="/politique-de-confidentialite/">Confidentialité</a> · <a href="/CGV/">CGV</a><span class="dzn-ck"> · <a href="#dz-cookies" data-dz-cookies>Cookies</a></span>');
 		after.parentNode.insertBefore(p, after.nextSibling);
+		// Le réglage des cookies n'existe que pour les visiteurs non connectés : sans lui, le lien ne servirait à rien
+		var check = function () {
+			var ok = false;
+			try { ok = EMBED ? !!window.parent.dzCookies : !!window.dzCookies; } catch (e) { ok = false; }
+			var ck = p.querySelector('.dzn-ck');
+			if (!ok && ck) { ck.parentNode.removeChild(ck); }
+		};
+		if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', check); } else { setTimeout(check, 0); }
 	}
 
 	// Liens vers des pages qui existent dans le hub : on ouvre l'écran du hub
@@ -82,13 +90,43 @@
 		});
 	}
 
+	var EMBED = H.classList.contains('dzn-embed');
+	var HUB_PAGES = { '/bornes/': 'bornes', '/concept/': 'concept', '/faq/': 'faq', '/nous-contacter/': 'contact' };
+
+	// Page affichée dans un écran du hub : les liens ouvrent les écrans du hub au lieu de changer de page
+	function embedLinks() {
+		var hub = null;
+		try { hub = window.parent; } catch (e) { hub = null; }
+		doc.addEventListener('click', function (e) {
+			var a = e.target.closest && e.target.closest('a[href]');
+			if (!a || e.defaultPrevented) { return; }
+			if (a.hasAttribute('data-dz-cookies')) {
+				e.preventDefault();
+				try { if (hub && hub.dzCookies && hub.dzCookies.open) { hub.dzCookies.open(); } } catch (x) { /* rien */ }
+				return;
+			}
+			var u;
+			try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+			if (!/^https?:$/.test(u.protocol)) { return; } // mailto:, tel: : comportement normal
+			if (u.origin === location.origin && u.pathname === location.pathname && u.hash) { return; } // ancre dans la page
+			var path = u.pathname.replace(/\/+$/, '/');
+			var screen = u.origin === location.origin ? (path === HUB ? (u.hash.slice(1) || '') : HUB_PAGES[path]) : undefined;
+			if (screen !== undefined && hub && hub.dzmOpen) {
+				e.preventDefault();
+				try { hub.dzmOpen(screen || null); } catch (x) { hub.location.href = u.href; }
+				return;
+			}
+			a.setAttribute('target', '_top'); // autre page : elle s'ouvre à la place du hub, comme avant
+		});
+	}
+
 	function init() {
 		var s = slug();
 		if (!s) { return; }
 		var conf = PAGES[s];
 		var target = doc.querySelector(conf.find);
 		var widget = target && target.closest('.elementor-widget');
-		bars(conf.title);
+		if (EMBED) { embedLinks(); } else { bars(conf.title); }
 		if (!widget) { return; }
 		var box = widget.querySelector('.elementor-widget-container') || widget;
 		box.classList.add('dzn-content');
@@ -103,6 +141,7 @@
 			all('.dz-action-btn', box).forEach(function (b) { b.classList.add('dzn-btn'); });
 		}
 		legal(box);
+		if (EMBED) { return; }
 
 		// Clavier ouvert : la barre d'onglets se range pour laisser la place au formulaire
 		doc.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input, textarea, select')) { H.classList.add('dzn-typing'); } });

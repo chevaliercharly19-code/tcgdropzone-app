@@ -120,3 +120,15 @@ html.dzn-p .dz-tab-btn.active { background: #be0000 !important; color: #fff !imp
 html.dzn-p .dz-console-box label { display: block; margin: 0 0 7px !important; font: 700 12px/1.3 Montserrat, sans-serif !important; letter-spacing: .06em !important; color: #d8d8e0 !important; }
 html.dzn-p .dz-input-row { display: flex !important; flex-direction: column !important; gap: 0 !important; }
 html.dzn-p .dz-console-box .dz-field { margin: 0 0 14px !important; width: 100% !important; }
+
+/* ---------- Mode intégré : la page est affichée dans un écran du hub (14/12/2026) ---------- */
+/* color-scheme sombre des deux côtés : sinon le navigateur peint un fond blanc derrière la page intégrée */
+html.dzn-p.dzn-embed { color-scheme: dark; }
+html.dzn-p.dzn-embed, html.dzn-p.dzn-embed body { background: transparent !important; height: auto !important; min-height: 0 !important; overflow: hidden !important; }
+html.dzn-p.dzn-embed body { margin: 0 !important; padding: 0 0 6px !important; }
+html.dzn-p.dzn-embed body::before { display: none !important; }
+html.dzn-embed #dz-cc { display: none !important; }
+html.dzn-p.dzn-embed .dzn-content { padding-top: 16px !important; }
+/* Dans l'écran du hub, la page prend la hauteur de son contenu : aucun bloc ne doit dépendre de la hauteur d'écran (100vh) */
+html.dzn-p.dzn-embed .elementor, html.dzn-p.dzn-embed .elementor-section, html.dzn-p.dzn-embed .elementor-container, html.dzn-p.dzn-embed .e-con, html.dzn-p.dzn-embed .e-con-inner, html.dzn-p.dzn-embed #page, html.dzn-p.dzn-embed .site, html.dzn-p.dzn-embed main { min-height: 0 !important; }
+html.dzn-p.dzn-embed body { padding-bottom: 0 !important; }
