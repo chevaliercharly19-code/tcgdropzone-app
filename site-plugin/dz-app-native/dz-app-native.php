@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DropZone App native (Google Play / App Store)
  * Description:       Lien entre l'appli TCG DropZone des stores et le site : notifications sur les téléphones (Firebase), pass borne gardé sur le téléphone pour le mode hors réseau, luminosité maximale sur le pass, vibrations, suppression du compte depuis l'appli, et carte « Notifications de l'appli » dans DropZone Analysis (Fidélité), carte des bornes dans l'écran Bornes, pages Connexion et Inscription adaptées au téléphone, et nouvelle Connexion / Inscription en 4 étapes dans l'appli seulement. Sans effet sur le site vu dans un navigateur, à part la suppression du compte dans le Profil.
- * Version:           1.5.4
+ * Version:           1.5.5
  * Author:            CNE Distrib
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DZNA_VERSION', '1.5.4' );
+define( 'DZNA_VERSION', '1.5.5' );
 define( 'DZNA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DZNA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -21,6 +21,7 @@ require_once DZNA_DIR . 'includes/class-dzna-fcm.php';
 require_once DZNA_DIR . 'includes/class-dzna-notify.php';
 require_once DZNA_DIR . 'includes/class-dzna-account.php';
 require_once DZNA_DIR . 'includes/class-dzna-rest.php';
+require_once DZNA_DIR . 'includes/class-dzna-delete-page.php';
 
 register_activation_hook( __FILE__, array( 'DZNA_Store', 'install' ) );
 
