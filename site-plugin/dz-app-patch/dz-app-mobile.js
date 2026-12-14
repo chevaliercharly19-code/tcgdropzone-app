@@ -204,8 +204,8 @@
 	/*  Écrans plein écran (panneaux) + barre du haut + bouton retour      */
 	/* ------------------------------------------------------------------ */
 	var top, tabs, backdrop, side = null, panels = {}, stack = [], ignorePop = 0, panelLock = false;
-	var MAIN_PANELS = { actus: 1, shop: 1, bornes: 1, ticket: 1, profile: 1 };
-	var TITLES = { actus: 'Actus TCG', article: 'Article', shop: 'Boutique DC', bornes: 'Bornes', ticket: "Ticket d'Or", profile: 'Profil', edit: 'Mes infos', themes: 'Mes thèmes', settings: 'Réglages' };
+	var MAIN_PANELS = { actus: 1, shop: 1, bornes: 1, ticket: 1, profile: 1, concept: 1, faq: 1, contact: 1 };
+	var TITLES = { concept: 'Le concept', faq: 'FAQ & aide', contact: 'Contact & pro', actus: 'Actus TCG', article: 'Article', shop: 'Boutique DC', bornes: 'Bornes', ticket: "Ticket d'Or", profile: 'Profil', edit: 'Mes infos', themes: 'Mes thèmes', settings: 'Réglages' };
 	var RENDER = {};
 
 	function setTop() {
@@ -264,7 +264,7 @@
 		p.node.style.zIndex = String(99960 + stack.length);
 		p.body.scrollTop = 0;
 		if (RENDER[name]) { RENDER[name](p, opts); }
-		requestAnimationFrame(function () { p.node.classList.add('in'); });
+		requestAnimationFrame(function () { if (stack.indexOf(name) > -1) { p.node.classList.add('in'); } }); // pas d'écran fantôme si on a changé d'écran entre-temps
 		setTop();
 	}
 	function emptied() { if (panelLock) { panelLock = false; unlockScroll(); } }
@@ -878,6 +878,49 @@
 	/* ------------------------------------------------------------------ */
 	/*  Profil & menu                                                      */
 	/* ------------------------------------------------------------------ */
+	/* 14/12/2026 — Le concept, FAQ & aide et Contact & pro s'ouvrent comme les autres écrans du hub :
+	   la page du site est affichée dans l'écran (version « intégrée » : sans en-tête, menu ni pied de page,
+	   habillée par dz-app-native/dz-pages.css). Ses textes, formulaires et accordéons restent ceux du site. */
+	var FRAMES = { concept: '/concept/', faq: '/faq/', contact: '/nous-contacter/' };
+	function framePanel(p, name) {
+		var url = FRAMES[name] + '?dzembed=1';
+		if (p.frame && p.frame.isConnected) { return; } // déjà chargée : on garde l'état (accordéons, formulaire)
+		p.body.innerHTML = '<p class="dzm-muted dzm-frame-wait">Chargement…</p><iframe class="dzm-frame" title="' + esc(TITLES[name]) + '" src="' + esc(url) + '"></iframe>';
+		var f = $('iframe', p.body);
+		p.frame = f;
+		f.addEventListener('load', function () {
+			var w = f.contentWindow, d;
+			try { d = w.document; } catch (e) { return; }
+			var wait = $('.dzm-frame-wait', p.body); if (wait) { wait.remove(); }
+			// La page prend toute sa hauteur dans l'écran : on fait défiler l'écran, pas la page intégrée
+			// Hauteur = fin du contenu (ligne légale ajoutée en bas de page), pas la hauteur du body :
+			// certains blocs Elementor font « 100vh », ce qui ferait grandir la page sans fin.
+			var fit = function () {
+				var end = d.querySelector('.dzn-plegal'), h;
+				h = end ? end.getBoundingClientRect().bottom + (w.scrollY || 0) + 18 : d.body.getBoundingClientRect().height;
+				h = Math.ceil(h);
+				if (h > 40 && Math.abs(h - (parseFloat(f.style.height) || 0)) > 1) { f.style.height = h + 'px'; }
+			};
+			fit();
+			try { new w.ResizeObserver(fit).observe(d.body); } catch (e) { /* pas de ResizeObserver : les événements ci-dessous suffisent */ }
+			// Filet de sécurité (accordéons, onglets du formulaire, polices chargées après coup)
+			var later = function () { setTimeout(fit, 60); setTimeout(fit, 450); setTimeout(fit, 1000); };
+			['click', 'change', 'input', 'transitionend'].forEach(function (ev) { d.addEventListener(ev, later, true); });
+			w.addEventListener('load', later);
+			if (d.fonts && d.fonts.ready) { d.fonts.ready.then(fit); }
+			f.classList.add('is-ready');
+		});
+	}
+	RENDER.concept = function (p) { framePanel(p, 'concept'); };
+	RENDER.faq = function (p) { framePanel(p, 'faq'); };
+	RENDER.contact = function (p) { framePanel(p, 'contact'); };
+	// Liens des pages intégrées vers un écran du hub (« Accéder au radar » → Bornes, etc.)
+	window.dzmOpen = function (name) {
+		if (!name) { closeAll(); return; }
+		if (name === 'shop' && isGuest()) { location.href = C.register; return; }
+		openPanel(name);
+	};
+
 	RENDER.profile = function (p) {
 		var u = user() || {};
 		var badge = $('.dz-user-badges');
@@ -889,7 +932,7 @@
 			(isGuest() ? '<a class="dzm-btn dzm-btn-main" href="' + esc(C.register) + '">Créer mon compte</a><a class="dzm-btn dzm-btn-ghost" href="' + esc(C.login) + '">J\'ai déjà un compte</a>' :
 			'<nav class="dzm-list">' + row('href="#" data-settings="tab-profil"', 'Modifier mon profil') + row('href="#" data-open="themes"', 'Mes thèmes') + row('href="#" data-open="settings"', 'Réglages de l\'appli') + '</nav>') +
 			'<nav class="dzm-list">' + row('href="#" data-open="bornes"', 'Où trouver une borne ?') + row('href="#" data-open="ticket"', "Ticket d'Or") + row('href="#" data-open="actus"', 'Actus TCG') +
-				row('href="/concept/"', 'Le concept') + row('href="/faq/"', 'FAQ & aide') + row('href="/nous-contacter/"', 'Contact & pro') + '</nav>' +
+				row('href="/concept/" data-open="concept"', 'Le concept') + row('href="/faq/" data-open="faq"', 'FAQ & aide') + row('href="/nous-contacter/" data-open="contact"', 'Contact & pro') + '</nav>' +
 			(S.standalone ? '' : '<button type="button" class="dzm-btn dzm-btn-ghost" data-dz-install>Installer l\'appli DropZone</button>') +
 			(+C.isAdmin ? '<a class="dzm-btn dzm-btn-ghost" href="' + esc(location.pathname + (+C.clientView ? '?vue=admin' : '?vue=client')) + '">' + (+C.clientView ? 'Revenir à la vue administrateur' : 'Voir l\'appli comme un client') + '</a>' : '') +
 			(C.logout ? '<a class="dzm-logout" href="' + esc(C.logout) + '">Se déconnecter</a>' : '') +
@@ -1688,7 +1731,7 @@
 		// 10/12/2026 — liens directs vers un écran du hub (pages Concept, FAQ et Contact de l'appli) :
 		// /mon-compte/#boosters, #shop, #actus, #bornes, #profile, #ticket, #settings, #themes
 		var hp = location.hash.slice(1);
-		if (/^(boosters|shop|actus|bornes|profile|ticket|settings|themes)$/.test(hp)) {
+		if (/^(boosters|shop|actus|bornes|profile|ticket|settings|themes|concept|faq|contact)$/.test(hp)) {
 			history.replaceState(null, '', location.pathname + location.search);
 			if (hp === 'boosters') { if (!guest) { setTimeout(openBoosters, 500); } }
 			else { setTimeout(function () { openPanel(hp, { root: true }); }, 300); }

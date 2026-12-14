@@ -701,3 +701,9 @@ html.dzm-calm .dzm-panel *, html.dzm-calm .dzm-panel *::before, html.dzm-calm .d
 .dzm-tile-bar[hidden] { display: none; }
 .dzm-tile-bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--dzm-gold, #ffc233); transition: width .6s ease; }
 .dzm-tile-bar.is-ok > i { background: #36d67a; }
+
+/* 14/12/2026 — Le concept, FAQ & aide, Contact & pro : la page du site s'affiche dans l'écran du hub */
+.dzm-p-concept .dzm-panel-body, .dzm-p-faq .dzm-panel-body, .dzm-p-contact .dzm-panel-body { padding: 0 0 calc(110px + env(safe-area-inset-bottom)); }
+.dzm-frame { display: block; width: 100%; height: 70vh; border: 0; background: transparent; color-scheme: dark; opacity: 0; transition: opacity .25s ease; }
+.dzm-frame.is-ready { opacity: 1; }
+.dzm-frame-wait { padding: 28px 16px 0; text-align: center; }
