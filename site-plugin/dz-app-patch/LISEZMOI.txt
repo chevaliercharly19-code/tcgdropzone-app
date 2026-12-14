@@ -6,3 +6,5 @@ Les originaux sont sauvegardés hors du dépôt.
 - 14/12/2026 : les écrans principaux du hub (Boutique, Actus, Bornes, Ticket d'Or, Profil) ne s'empilent plus ; retour = hub.
 - 14/12/2026 (2) : Le concept, FAQ & aide et Contact & pro s'ouvrent comme écrans du hub (page intégrée ?dzembed=1,
   hauteur calée sur la fin du contenu) ; un écran fermé entre-temps ne peut plus réapparaître.
+- 14/12/2026 (3) : écran « Règlements » (Profil) : règlements Ticket d'Or et Tombola, CGV, confidentialité, mentions légales
+  ouverts dans le hub ; lien vers le règlement sur l'écran Ticket d'Or ; titres longs un cran plus petits.

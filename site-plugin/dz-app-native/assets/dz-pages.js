@@ -12,7 +12,13 @@
 	var PAGES = {
 		concept: { title: 'Le concept', find: '#premium-concept-wrapper' },
 		faq: { title: 'FAQ & aide', find: '.dz-faq-viewport' },
-		'nous-contacter': { title: 'Contact & pro', find: '.dz-main-viewport' }
+		'nous-contacter': { title: 'Contact & pro', find: '.dz-main-viewport' },
+		// 14/12/2026 : règlements et pages légales, consultables dans l'appli (exigence Apple/Google pour les jeux)
+		'reglement-ticket-dor': { title: "Règlement Ticket d'Or", find: '.dz-legal-viewport' },
+		'reglement-tombola': { title: 'Règlement Tombola', find: '.dz-legal-viewport' },
+		cgv: { title: 'CGV', find: '.dz-legal-viewport' },
+		'mentions-legales': { title: 'Mentions légales', find: '.dz-legal-viewport' },
+		'politique-de-confidentialite': { title: 'Confidentialité', find: '.dz-legal-viewport' }
 	};
 	function svg(d, extra) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>'; }
 	var ICO = {
@@ -27,7 +33,7 @@
 	function ready() { H.classList.add('dzn-ready'); }
 
 	function slug() {
-		var m = location.pathname.replace(/\/+$/, '').split('/').pop();
+		var m = location.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
 		return PAGES[m] ? m : null;
 	}
 
@@ -91,7 +97,8 @@
 	}
 
 	var EMBED = H.classList.contains('dzn-embed');
-	var HUB_PAGES = { '/bornes/': 'bornes', '/concept/': 'concept', '/faq/': 'faq', '/nous-contacter/': 'contact' };
+	var HUB_PAGES = { '/bornes/': 'bornes', '/concept/': 'concept', '/faq/': 'faq', '/nous-contacter/': 'contact',
+		'/reglement-ticket-dor/': 'rg_ticket', '/reglement-tombola/': 'rg_tombola', '/cgv/': 'cgv', '/mentions-legales/': 'mentions', '/politique-de-confidentialite/': 'confid' };
 
 	// Page affichée dans un écran du hub : les liens ouvrent les écrans du hub au lieu de changer de page
 	function embedLinks() {
@@ -109,7 +116,7 @@
 			try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
 			if (!/^https?:$/.test(u.protocol)) { return; } // mailto:, tel: : comportement normal
 			if (u.origin === location.origin && u.pathname === location.pathname && u.hash) { return; } // ancre dans la page
-			var path = u.pathname.replace(/\/+$/, '/');
+			var path = (u.pathname.replace(/\/+$/, '') + '/').toLowerCase();
 			var screen = u.origin === location.origin ? (path === HUB ? (u.hash.slice(1) || '') : HUB_PAGES[path]) : undefined;
 			if (screen !== undefined && hub && hub.dzmOpen) {
 				e.preventDefault();

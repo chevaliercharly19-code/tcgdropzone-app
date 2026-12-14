@@ -707,3 +707,9 @@ html.dzm-calm .dzm-panel *, html.dzm-calm .dzm-panel *::before, html.dzm-calm .d
 .dzm-frame { display: block; width: 100%; height: 70vh; border: 0; background: transparent; color-scheme: dark; opacity: 0; transition: opacity .25s ease; }
 .dzm-frame.is-ready { opacity: 1; }
 .dzm-frame-wait { padding: 28px 16px 0; text-align: center; }
+/* 14/12/2026 — toutes les pages du site affichées dans un écran du hub (concept, FAQ, contact, règlements, pages légales) */
+.dzm-framed .dzm-panel-body { padding: 0 0 calc(110px + env(safe-area-inset-bottom)); }
+.dzm-legal-intro { margin: 4px 2px 14px; line-height: 1.5; }
+.dzm-top-title.is-long { font-size: 16px; }
+.dzm-gt-rules-link { margin: 14px 8px 0; text-align: center; font-size: 12px !important; line-height: 1.5; color: #8b8b97 !important; }
+.dzm-gt-rules-link a { color: #ff5a6e !important; text-decoration: underline; }

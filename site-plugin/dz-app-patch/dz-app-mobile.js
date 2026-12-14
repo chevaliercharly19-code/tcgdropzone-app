@@ -204,8 +204,8 @@
 	/*  Écrans plein écran (panneaux) + barre du haut + bouton retour      */
 	/* ------------------------------------------------------------------ */
 	var top, tabs, backdrop, side = null, panels = {}, stack = [], ignorePop = 0, panelLock = false;
-	var MAIN_PANELS = { actus: 1, shop: 1, bornes: 1, ticket: 1, profile: 1, concept: 1, faq: 1, contact: 1 };
-	var TITLES = { concept: 'Le concept', faq: 'FAQ & aide', contact: 'Contact & pro', actus: 'Actus TCG', article: 'Article', shop: 'Boutique DC', bornes: 'Bornes', ticket: "Ticket d'Or", profile: 'Profil', edit: 'Mes infos', themes: 'Mes thèmes', settings: 'Réglages' };
+	var MAIN_PANELS = { actus: 1, shop: 1, bornes: 1, ticket: 1, profile: 1, concept: 1, faq: 1, contact: 1, legal: 1 };
+	var TITLES = { concept: 'Le concept', faq: 'FAQ & aide', contact: 'Contact & pro', legal: 'Règlements', rg_ticket: 'Règlement', rg_tombola: 'Règlement', cgv: 'CGV', mentions: 'Mentions légales', confid: 'Confidentialité', actus: 'Actus TCG', article: 'Article', shop: 'Boutique DC', bornes: 'Bornes', ticket: "Ticket d'Or", profile: 'Profil', edit: 'Mes infos', themes: 'Mes thèmes', settings: 'Réglages' };
 	var RENDER = {};
 
 	function setTop() {
@@ -216,6 +216,7 @@
 		if (backdrop) { backdrop.classList.toggle('in', !!cur); }
 		document.documentElement.classList.toggle('dzm-editing', cur === 'edit');
 		$('.dzm-top-title', top).textContent = cur ? (panels[cur].title || TITLES[cur]) : 'Mon compte';
+		$('.dzm-top-title', top).classList.toggle('is-long', $('.dzm-top-title', top).textContent.length > 15); // titres longs (règlements) : un cran plus petit pour tenir sur la ligne
 		var tabFor = { actus: 'actus', article: 'actus', shop: 'shop' };
 		var on = cur ? (tabFor[cur] || '') : 'home';
 		$$('button[data-tab]', tabs).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-tab') === on); });
@@ -786,6 +787,7 @@
 				'</form>' +
 				'<button type="button" class="dzm-btn dzm-btn-lacquer" data-validate hidden><span>Valider mon code</span></button>' +
 				'<ol class="dzm-gt-steps"><li><b>01</b><span>Regarde au dos de ton booster</span></li><li><b>02</b><span>Entre le code imprimé</span></li><li><b>03</b><span>Reçois ta carte chez toi</span></li></ol>' +
+				'<p class="dzm-gt-legal dzm-gt-rules-link"><a href="/reglement-ticket-dor/" data-open="rg_ticket">Règlement du Ticket d\'Or</a> · Opération organisée par CNE Distrib : Apple et Google n\'en sont ni organisateurs ni sponsors.</p>' +
 				'<section class="dzm-gt-target"><span class="dzm-gt-crest" aria-hidden="true">' + ICO.ticket + '</span><div><small>CIBLE EN COURS</small><b>Prochain lot en préparation</b><p>Dès qu\'un nouveau Ticket d\'Or est glissé dans un booster, la carte à gagner s\'affiche ici.</p></div></section>' +
 				'<section class="dzm-gt-hof" hidden><h3>HALL OF FAME</h3><div class="dzm-gt-hof-list"></div></section>';
 			var bar = $('.dzm-gt-bar', p.body), code = $('.dzm-gt-code', p.body), input = $('#dzm-gt-input', p.body), go = $('[data-validate]', p.body), msg = $('.dzm-gt-msg', p.body);
@@ -838,9 +840,9 @@
 				field('dzm-gt-email', 'E-mail', 'email', u.email, 'ton@email.fr', '', ' autocomplete="email" inputmode="email"') + field('dzm-gt-phone', 'Téléphone', 'tel', u.phone, '06 00 00 00 00', '', ' autocomplete="tel" inputmode="tel"') +
 				field('dzm-gt-address', 'Adresse (numéro et rue)', 'text', '', 'Ex : 12 rue des Dresseurs', '', ' autocomplete="street-address"') +
 				'<div class="dzm-row3">' + field('dzm-gt-postal', 'Code postal', 'text', '', '34110', '', ' autocomplete="postal-code" inputmode="numeric" maxlength="5"') + field('dzm-gt-city', 'Ville', 'text', '', 'Frontignan', ' dzm-span2', ' autocomplete="address-level2"') + '</div>' +
-				'<label class="dzm-check"><input type="checkbox" id="dzm-gt-rules"><span>J\'accepte le <a href="/reglement-ticket-dor/" target="_blank" rel="noopener">règlement du Ticket d\'Or</a>. Si je suis mineur, j\'ai l\'accord de mon représentant légal.</span></label>' +
+				'<label class="dzm-check"><input type="checkbox" id="dzm-gt-rules"><span>J\'accepte le <a href="/reglement-ticket-dor/" data-open="rg_ticket">règlement du Ticket d\'Or</a>. Si je suis mineur, j\'ai l\'accord de mon représentant légal.</span></label>' +
 				'<label class="dzm-check"><input type="checkbox" id="dzm-gt-hof"><span>J\'accepte d\'apparaître au Hall of Fame (prénom + initiale du nom, lot gagné). Facultatif.</span></label>' +
-				'<p class="dzm-gt-legal">Tes données servent uniquement à vérifier ton ticket et à t\'envoyer ta carte (art. 10 du règlement) · <a href="/politique-de-confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>' +
+				'<p class="dzm-gt-legal">Tes données servent uniquement à vérifier ton ticket et à t\'envoyer ta carte (art. 10 du règlement) · <a href="/politique-de-confidentialite/" data-open="confid">Confidentialité</a></p>' +
 				'<p class="dzm-gt-msg" role="status"></p><button type="submit" class="dzm-btn dzm-btn-lacquer"><span>Envoyer ma fiche</span></button></form>';
 			var f = $('.dzm-form', p.body), msg = $('.dzm-gt-msg', f);
 			gtDraftRestore(f, codeUp);
@@ -881,9 +883,11 @@
 	/* 14/12/2026 — Le concept, FAQ & aide et Contact & pro s'ouvrent comme les autres écrans du hub :
 	   la page du site est affichée dans l'écran (version « intégrée » : sans en-tête, menu ni pied de page,
 	   habillée par dz-app-native/dz-pages.css). Ses textes, formulaires et accordéons restent ceux du site. */
-	var FRAMES = { concept: '/concept/', faq: '/faq/', contact: '/nous-contacter/' };
+	var FRAMES = { concept: '/concept/', faq: '/faq/', contact: '/nous-contacter/',
+		rg_ticket: '/reglement-ticket-dor/', rg_tombola: '/reglement-tombola/', cgv: '/cgv/', mentions: '/mentions-legales/', confid: '/politique-de-confidentialite/' };
 	function framePanel(p, name) {
 		var url = FRAMES[name] + '?dzembed=1';
+		p.node.classList.add('dzm-framed');
 		if (p.frame && p.frame.isConnected) { return; } // déjà chargée : on garde l'état (accordéons, formulaire)
 		p.body.innerHTML = '<p class="dzm-muted dzm-frame-wait">Chargement…</p><iframe class="dzm-frame" title="' + esc(TITLES[name]) + '" src="' + esc(url) + '"></iframe>';
 		var f = $('iframe', p.body);
@@ -914,6 +918,15 @@
 	RENDER.concept = function (p) { framePanel(p, 'concept'); };
 	RENDER.faq = function (p) { framePanel(p, 'faq'); };
 	RENDER.contact = function (p) { framePanel(p, 'contact'); };
+	['rg_ticket', 'rg_tombola', 'cgv', 'mentions', 'confid'].forEach(function (n) { RENDER[n] = function (p) { framePanel(p, n); }; });
+	// 14/12/2026 — Règlements & infos légales : consultables à tout moment dans l'appli (règles Apple 5.3 / Google Play)
+	RENDER.legal = function (p) {
+		function row(name, label) { return '<a href="' + FRAMES[name] + '" data-open="' + name + '"><span>' + label + '</span>' + ICO.chev + '</a>'; }
+		p.body.innerHTML =
+			'<p class="dzm-muted dzm-legal-intro">Les règlements de nos opérations et nos conditions. Les jeux TCG DropZone sont organisés par CNE Distrib : Apple et Google n\'en sont ni organisateurs ni sponsors.</p>' +
+			'<nav class="dzm-list">' + row('rg_ticket', "Règlement du Ticket d'Or") + row('rg_tombola', 'Règlement de la Tombola') + '</nav>' +
+			'<nav class="dzm-list">' + row('cgv', 'Conditions générales de vente') + row('confid', 'Politique de confidentialité') + row('mentions', 'Mentions légales') + '</nav>';
+	};
 	// Liens des pages intégrées vers un écran du hub (« Accéder au radar » → Bornes, etc.)
 	window.dzmOpen = function (name) {
 		if (!name) { closeAll(); return; }
@@ -932,11 +945,11 @@
 			(isGuest() ? '<a class="dzm-btn dzm-btn-main" href="' + esc(C.register) + '">Créer mon compte</a><a class="dzm-btn dzm-btn-ghost" href="' + esc(C.login) + '">J\'ai déjà un compte</a>' :
 			'<nav class="dzm-list">' + row('href="#" data-settings="tab-profil"', 'Modifier mon profil') + row('href="#" data-open="themes"', 'Mes thèmes') + row('href="#" data-open="settings"', 'Réglages de l\'appli') + '</nav>') +
 			'<nav class="dzm-list">' + row('href="#" data-open="bornes"', 'Où trouver une borne ?') + row('href="#" data-open="ticket"', "Ticket d'Or") + row('href="#" data-open="actus"', 'Actus TCG') +
-				row('href="/concept/" data-open="concept"', 'Le concept') + row('href="/faq/" data-open="faq"', 'FAQ & aide') + row('href="/nous-contacter/" data-open="contact"', 'Contact & pro') + '</nav>' +
+				row('href="/concept/" data-open="concept"', 'Le concept') + row('href="/faq/" data-open="faq"', 'FAQ & aide') + row('href="/nous-contacter/" data-open="contact"', 'Contact & pro') + row('href="#" data-open="legal"', 'Règlements & infos légales') + '</nav>' +
 			(S.standalone ? '' : '<button type="button" class="dzm-btn dzm-btn-ghost" data-dz-install>Installer l\'appli DropZone</button>') +
 			(+C.isAdmin ? '<a class="dzm-btn dzm-btn-ghost" href="' + esc(location.pathname + (+C.clientView ? '?vue=admin' : '?vue=client')) + '">' + (+C.clientView ? 'Revenir à la vue administrateur' : 'Voir l\'appli comme un client') + '</a>' : '') +
 			(C.logout ? '<a class="dzm-logout" href="' + esc(C.logout) + '">Se déconnecter</a>' : '') +
-			'<p class="dzm-legal"><a href="/mentions-legales/">Mentions légales</a> · <a href="/politique-de-confidentialite/">Confidentialité</a> · <a href="/CGV/">CGV</a></p>';
+			'<p class="dzm-legal"><a href="/mentions-legales/" data-open="mentions">Mentions légales</a> · <a href="/politique-de-confidentialite/" data-open="confid">Confidentialité</a> · <a href="/cgv/" data-open="cgv">CGV</a></p>';
 	};
 
 
@@ -1731,7 +1744,7 @@
 		// 10/12/2026 — liens directs vers un écran du hub (pages Concept, FAQ et Contact de l'appli) :
 		// /mon-compte/#boosters, #shop, #actus, #bornes, #profile, #ticket, #settings, #themes
 		var hp = location.hash.slice(1);
-		if (/^(boosters|shop|actus|bornes|profile|ticket|settings|themes|concept|faq|contact)$/.test(hp)) {
+		if (/^(boosters|shop|actus|bornes|profile|ticket|settings|themes|concept|faq|contact|legal|rg_ticket|rg_tombola|cgv|mentions|confid)$/.test(hp)) {
 			history.replaceState(null, '', location.pathname + location.search);
 			if (hp === 'boosters') { if (!guest) { setTimeout(openBoosters, 500); } }
 			else { setTimeout(function () { openPanel(hp, { root: true }); }, 300); }

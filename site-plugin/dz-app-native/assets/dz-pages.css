@@ -132,3 +132,12 @@ html.dzn-p.dzn-embed .dzn-content { padding-top: 16px !important; }
 /* Dans l'écran du hub, la page prend la hauteur de son contenu : aucun bloc ne doit dépendre de la hauteur d'écran (100vh) */
 html.dzn-p.dzn-embed .elementor, html.dzn-p.dzn-embed .elementor-section, html.dzn-p.dzn-embed .elementor-container, html.dzn-p.dzn-embed .e-con, html.dzn-p.dzn-embed .e-con-inner, html.dzn-p.dzn-embed #page, html.dzn-p.dzn-embed .site, html.dzn-p.dzn-embed main { min-height: 0 !important; }
 html.dzn-p.dzn-embed body { padding-bottom: 0 !important; }
+
+/* 14/12/2026 — Règlements, CGV, confidentialité, mentions légales dans l'appli : le texte occupe tout l'écran, lisible sur téléphone */
+html.dzn-p .dz-legal-viewport { display: block !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; }
+html.dzn-p .dz-legal-container { max-width: none !important; padding: 18px 16px 6px !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow-wrap: anywhere; }
+html.dzn-p .dz-legal-container h1 { font-size: 23px !important; line-height: 1.15 !important; padding-left: 12px !important; }
+html.dzn-p .dz-legal-container .dz-legal-subtitle { margin: 0 0 20px !important; line-height: 1.5 !important; letter-spacing: 1.2px !important; }
+html.dzn-p .dz-legal-container h3 { margin: 26px 0 10px !important; font-size: 15px !important; line-height: 1.35 !important; }
+html.dzn-p .dz-legal-container p, html.dzn-p .dz-legal-container li { font-size: 15px !important; line-height: 1.65 !important; color: rgba(255, 255, 255, .78) !important; }
+html.dzn-p .dz-legal-alert-box { padding: 14px !important; }
