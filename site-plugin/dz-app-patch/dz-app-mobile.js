@@ -204,6 +204,7 @@
 	/*  Écrans plein écran (panneaux) + barre du haut + bouton retour      */
 	/* ------------------------------------------------------------------ */
 	var top, tabs, backdrop, side = null, panels = {}, stack = [], ignorePop = 0, panelLock = false;
+	var MAIN_PANELS = { actus: 1, shop: 1, bornes: 1, ticket: 1, profile: 1 };
 	var TITLES = { actus: 'Actus TCG', article: 'Article', shop: 'Boutique DC', bornes: 'Bornes', ticket: "Ticket d'Or", profile: 'Profil', edit: 'Mes infos', themes: 'Mes thèmes', settings: 'Réglages' };
 	var RENDER = {};
 
@@ -246,7 +247,12 @@
 			p.node.appendChild(p.body);
 			document.body.appendChild(p.node);
 		}
-		if (opts.root) { while (stack.length) { hidePanel(stack.pop()); } }
+		// 14/12/2026 — les écrans principaux (Boutique, Actus, Bornes, Ticket d'Or, Profil) ne s'empilent plus :
+		// ouverts depuis n'importe où, ils repartent du hub, et « retour » ramène toujours au hub.
+		// Seuls les écrans de détail (article, mes infos, mes thèmes, réglages) s'ouvrent par-dessus leur écran parent.
+		if (opts.root || (MAIN_PANELS[name] && !opts.keep)) {
+			while (stack.length) { var old = stack.pop(); if (old !== name) { hidePanel(old); } }
+		}
 		if (stack[stack.length - 1] !== name) {
 			var idx = stack.indexOf(name);
 			if (idx > -1) { stack.splice(idx, 1); }
